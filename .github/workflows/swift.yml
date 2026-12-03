@@ -1,53 +1,50 @@
-```yaml
-name: iOS Build
+name: RaceTrian Workflow 25
 
 on:
   push:
-    branches: ["main"]
-  pull_request:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   build:
-    name: Build Book33 iOS App
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app
+      - name: Check Xcode
+        run: xcodebuild -version
 
-      - name: List Xcode projects
-        run: find . -maxdepth 3 -name "*.xcodeproj" -print
-
-      - name: Build iOS app
+      - name: Build
         run: |
-          xcodebuild \
-            -project fm.xcodeproj \
-            -scheme fm \
-            -sdk iphonesimulator \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+          xcodebuild build \
+            -project RaceTrian.xcodeproj \
+            -scheme RaceTrian \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
 
-### Step 3 — Save and push
+      - name: Test
+        run: |
+          xcodebuild test \
+            -project RaceTrian.xcodeproj \
+            -scheme RaceTrian \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            CODE_SIGNING_ALLOWED=NO
 
-Save the file using **Command + S**.
+      - name: Analyze
+        run: |
+          xcodebuild analyze \
+            -project RaceTrian.xcodeproj \
+            -scheme RaceTrian \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
 
-Then run these commands:
-
-```bash
-cd ~/Desktop/RaceTrian
-git add .github/workflows/swift.yml
-git commit -m "Fix Swift workflow to build with Xcode"
-git push origin main
-```
-
-### Important
-This fixes the **Swift build workflow**, not the App Store upload workflow. Your latest push went to `RaceTrian-App`, while you said you want to use `book33`.
-
-After saving, tell me whether the push succeeded. We'll then ensure the corrected workflow is in the right repository and address any remaining App Store upload errors.
+      - name: Archive
+        run: |
+          xcodebuild archive \
+            -project RaceTrian.xcodeproj \
+            -scheme RaceTrian \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/RaceTrian.xcarchive \
+            CODE_SIGNING_ALLOWED=NO
