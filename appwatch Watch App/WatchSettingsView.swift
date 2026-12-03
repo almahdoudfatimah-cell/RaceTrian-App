@@ -5,6 +5,7 @@ struct WatchSettingsView: View {
     let store: WatchAppStore
     let access: WatchAccessStore
     @State private var showingResetConfirmation = false
+    @State private var healthKit = WatchHealthKitManager.shared
 
     private static let dailyTargets = [15, 30, 45, 60, 90]
 
@@ -46,6 +47,22 @@ struct WatchSettingsView: View {
                     WatchSettingsRow(title: "Haptics", icon: "waveform", color: WatchTheme.accent) {
                         WatchSettingsSwitch(title: "Haptics", isOn: Bindable(store).hapticsEnabled)
                     }
+                }
+
+                WatchSettingsSection(title: "Health") {
+                    Button {
+                        Task { await healthKit.requestAuthorization() }
+                    } label: {
+                        WatchSettingsRow(title: "Apple Health", icon: "heart.fill", color: .red) {
+                            Text(healthKit.statusText)
+                                .font(WatchSettingsFont.value)
+                                .foregroundStyle(healthKit.hasRequestedAuthorization ? WatchTheme.secondary : WatchTheme.muted)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(healthKit.isRequestingAuthorization || !healthKit.isAvailable)
                 }
 
                 WatchSettingsSection(title: "iPhone") {

@@ -134,7 +134,7 @@ struct ProjectMiniCard: View {
             HStack {
                 Text(project.emoji).font(.system(size: Theme.fontSize(26)))
                 Spacer()
-                Text("\(Int(project.progress * 100))%")
+                Text("\(project.progress, format: .percent.precision(.fractionLength(0)))")
                     .font(.system(size: Theme.fontSize(12), weight: .bold, design: .rounded))
                     .foregroundStyle(project.category.tint)
             }

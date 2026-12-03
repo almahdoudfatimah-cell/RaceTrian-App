@@ -5,12 +5,12 @@ import Observation
 @MainActor
 @Observable
 final class WatchAccessStore {
-    static let productIDs = ["Perminium_Weekly", "Perminium_Yearly"]
+    static let productIDs = ["Perminium_Weekly", "Perminium__Monthly", "Perminium_Yearly"]
 
     private(set) var email: String?
     private(set) var isPremium = false
     private(set) var products: [Product] = []
-    var selectedProductID = "Perminium_Yearly"
+    var selectedProductID = "Perminium__Monthly"
     var isBusy = false
     var message: String?
     private(set) var hasLoadedProducts = false
@@ -122,7 +122,7 @@ final class WatchAccessStore {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
-            if !isPremium {
+            if !hasAccess {
                 message = "No active subscription was found."
             }
         } catch {
@@ -174,17 +174,25 @@ struct WatchEntryRootView: View {
     let store: WatchAppStore
     let access: WatchAccessStore
 
+    @AppStorage("hasAcceptedTerms") private var hasAcceptedTerms = false
     @State private var entryScreen: WatchEntryScreen = .slider
 
     var body: some View {
         Group {
-            // Same order as the iPhone: slider → paywall → create account → home.
+            // Keep legal acceptance immediately before the paywall on both platforms.
             if access.isSignedIn {
                 ContentView(store: store, access: access)
             } else {
                 switch entryScreen {
                 case .slider:
-                    WatchSliderView { entryScreen = .accountChoice }
+                    WatchSliderView {
+                        entryScreen = hasAcceptedTerms ? .accountChoice : .terms
+                    }
+                case .terms:
+                    WatchTermsAcceptanceView {
+                        hasAcceptedTerms = true
+                        entryScreen = .accountChoice
+                    }
                 case .accountChoice:
                     // Paywall, with Create Account and Sign In available right below it.
                     WatchPaywallView(
@@ -224,66 +232,108 @@ struct WatchEntryRootView: View {
     }
 }
 
+private struct WatchTermsAcceptanceView: View {
+    @Environment(\.openURL) private var openURL
+    @State private var acceptsTerms = false
+
+    let onAccept: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                Image(systemName: "doc.text.fill")
+                    .font(.title)
+                    .foregroundStyle(WatchTheme.primary)
+
+                Text("Terms of Use")
+                    .font(.headline)
+
+                Text("Review and accept the Terms of Use before continuing to payment.")
+                    .font(.caption2)
+                    .foregroundStyle(WatchTheme.muted)
+                    .multilineTextAlignment(.center)
+
+                Button("Review Terms of Use") {
+                    guard let url = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") else { return }
+                    openURL(url)
+                }
+                .buttonStyle(WatchLinkButtonStyle())
+
+                Toggle("I accept the Terms of Use.", isOn: $acceptsTerms)
+                    .font(.caption2)
+                    .tint(WatchTheme.primary)
+
+                Button("Accept and Continue", action: onAccept)
+                    .buttonStyle(WatchPrimaryButtonStyle())
+                    .disabled(!acceptsTerms)
+                    .opacity(acceptsTerms ? 1 : 0.55)
+            }
+            .padding(.horizontal, 8)
+        }
+        .containerBackground(WatchTheme.paper, for: .navigation)
+    }
+}
+
 private enum WatchEntryScreen {
     case slider
+    case terms
     case accountChoice
     case signIn
     case createAccount
 }
 
-/// The same three plans the iPhone paywall offers. Prices come from StoreKit when
+/// The same three paid plans the iPhone paywall offers. Prices come from StoreKit when
 /// available and fall back to the iPhone's listed prices so the plans always show.
 enum WatchDisplayPlan: String, CaseIterable, Identifiable {
-    case freeTrial
     case weekly
+    case monthly
     case yearly
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .freeTrial: "Free Trial"
-        case .weekly: "Perminium Weekly"
-        case .yearly: "Perminium Yearly"
+        case .weekly: "Premium Weekly"
+        case .monthly: "Premium Monthly"
+        case .yearly: "Premium Yearly"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .freeTrial: "1 week free, then $18/week"
         case .weekly: "$18 per week"
+        case .monthly: "$50.00 per month"
         case .yearly: "$117.99 per year"
         }
     }
 
     var fallbackPrice: String {
         switch self {
-        case .freeTrial: "Free"
         case .weekly: "$18.00"
+        case .monthly: "$50.00"
         case .yearly: "$117.99"
         }
     }
 
     var period: String {
         switch self {
-        case .freeTrial: ""
         case .weekly: "/week"
+        case .monthly: "/month"
         case .yearly: "/year"
         }
     }
 
     var badge: String? {
         switch self {
-        case .freeTrial: "1 Week Free"
-        case .weekly: nil
+        case .weekly, .monthly: nil
         case .yearly: "Best Value"
         }
     }
 
-    /// The free trial starts the weekly subscription, like on the iPhone.
     var productID: String {
         switch self {
-        case .freeTrial, .weekly: "Perminium_Weekly"
+        case .weekly: "Perminium_Weekly"
+        case .monthly: "Perminium__Monthly"
         case .yearly: "Perminium_Yearly"
         }
     }
@@ -297,11 +347,14 @@ struct WatchPaywallView: View {
     var onUnlocked: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
-    @State private var selectedPlan: WatchDisplayPlan = .freeTrial
+    @State private var selectedPlan: WatchDisplayPlan = .monthly
+    @State private var acceptedTerms = false
+    @State private var acceptedPrivacy = false
+    @State private var showPrivacyPolicy = false
 
     /// Leaves the paywall after it unlocks, so the user isn't left on a screen they already paid for.
     private func finishIfUnlocked() {
-        guard access.isPremium else { return }
+        guard access.hasAccess else { return }
         if let onUnlocked {
             onUnlocked()
         } else {
@@ -321,7 +374,7 @@ struct WatchPaywallView: View {
                     subtitle: "Unlimited coaching, sharper planning, and race-ready tracking."
                 )
 
-                Text("One week free, then $18/week. Switch to yearly at any time.")
+                Text("Monthly Premium is selected. Choose another billing period below.")
                     .font(.system(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(WatchTheme.muted)
                     .multilineTextAlignment(.center)
@@ -367,7 +420,14 @@ struct WatchPaywallView: View {
                         .multilineTextAlignment(.center)
                 }
 
+                WatchPurchaseAgreementSection(
+                    acceptedTerms: $acceptedTerms,
+                    acceptedPrivacy: $acceptedPrivacy,
+                    onShowPrivacyPolicy: { showPrivacyPolicy = true }
+                )
+
                 Button {
+                    guard hasAcceptedPurchaseRules else { return }
                     access.selectedProductID = selectedPlan.productID
                     Task {
                         await access.purchaseSelectedProduct()
@@ -378,11 +438,12 @@ struct WatchPaywallView: View {
                         ProgressView()
                             .tint(WatchTheme.ink)
                     } else {
-                        Text(selectedPlan == .freeTrial ? "Start Free Trial" : "Continue")
+                        Text("Continue")
                     }
                 }
                 .buttonStyle(WatchPrimaryButtonStyle())
-                .disabled(access.isBusy)
+                .disabled(access.isBusy || !hasAcceptedPurchaseRules)
+                .opacity(hasAcceptedPurchaseRules ? 1 : 0.55)
 
                 // After the plans and Continue, like the iPhone paywall's account actions.
                 if !access.isSignedIn {
@@ -408,14 +469,111 @@ struct WatchPaywallView: View {
             }
         }
         .containerBackground(WatchTheme.paper, for: .navigation)
+        .sheet(isPresented: $showPrivacyPolicy) {
+            WatchPrivacyPolicyView()
+        }
+    }
+
+    private var hasAcceptedPurchaseRules: Bool {
+        acceptedTerms && acceptedPrivacy
     }
 
     private func price(for plan: WatchDisplayPlan) -> String {
-        guard plan != .freeTrial,
-              let product = access.products.first(where: { $0.id == plan.productID }) else {
-            return plan.fallbackPrice
+        plan.fallbackPrice
+    }
+}
+
+private struct WatchPurchaseAgreementSection: View {
+    @Environment(\.openURL) private var openURL
+
+    @Binding var acceptedTerms: Bool
+    @Binding var acceptedPrivacy: Bool
+    let onShowPrivacyPolicy: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("Required before payment")
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+
+            Toggle("I accept the Terms of Use.", isOn: $acceptedTerms)
+            Toggle("I accept the Privacy Policy.", isOn: $acceptedPrivacy)
+
+            Button("Review Terms of Use") {
+                if let url = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") {
+                    openURL(url)
+                }
+            }
+            Button("Review Privacy Policy", action: onShowPrivacyPolicy)
         }
-        return product.displayPrice
+        .font(.system(size: 9, design: .rounded))
+        .tint(WatchTheme.primary)
+        .buttonStyle(WatchLinkButtonStyle())
+        .padding(9)
+        .background(WatchTheme.cardSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+private struct WatchPrivacyPolicyView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Privacy Policy")
+                    .font(.headline)
+                Text("Last updated: October 24, 2023")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+
+                WatchPrivacyPolicySection(
+                    title: "1. Information We Collect",
+                    content: "When you use RaceTrian planner, we collect information you provide directly to us, such as when you create an account, enter goals, or communicate with us. This includes your name, email address, and the contents of your task lists and goals.\n\nWe also automatically collect certain information about your device and how you interact with our services, including IP address, browser type, and usage data to help us improve the experience."
+                )
+                WatchPrivacyPolicySection(
+                    title: "2. How We Use AI",
+                    content: "Your goal inputs are processed by our AI partners (such as OpenAI) to generate your tracks and sprints. We do not use your personal identifying information to train these models, and your data is transmitted securely via API. We recommend not putting highly sensitive personal data (like passwords or financial info) into your task titles."
+                )
+                WatchPrivacyPolicySection(
+                    title: "3. Data Security",
+                    content: "We implement reasonable security measures to protect your personal information from unauthorized access, alteration, or disclosure. However, no data transmission over the internet is completely secure, and we cannot guarantee absolute security."
+                )
+                WatchPrivacyPolicySection(
+                    title: "4. Sharing of Information",
+                    content: "We do not sell your personal information. We may share information with third-party service providers (like Stripe for billing or AWS for hosting) strictly for the purpose of operating our service."
+                )
+                WatchPrivacyPolicySection(
+                    title: "5. Your Rights",
+                    content: "You have the right to access, correct, or delete your personal data. You can manage your information from your Account Settings or by contacting our support team. Upon account deletion, your data will be permanently removed from our active servers within 30 days."
+                )
+                WatchPrivacyPolicySection(
+                    title: "6. Contact Us",
+                    content: "If you have questions or concerns about this Privacy Policy, please contact us at privacy@racetrian.com."
+                )
+
+                Button("Done") {
+                    dismiss()
+                }
+                .buttonStyle(WatchPrimaryButtonStyle())
+            }
+            .padding(.horizontal, 8)
+        }
+        .navigationTitle("Privacy")
+    }
+}
+
+private struct WatchPrivacyPolicySection: View {
+    let title: LocalizedStringKey
+    let content: LocalizedStringKey
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption)
+                .fontWeight(.bold)
+            Text(content)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
     }
 }
 

@@ -7,7 +7,14 @@ extension AppTheme {
         LinearGradient(colors: [primaryColor, primaryColor.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
     var emoji: String {
-        switch self { case .energetic: return "⚡️"; case .calm: return "🌊"; case .focused: return "🎯"; case .vibrant: return "🌈" }
+        switch self {
+        case .energetic: return "⚡️"
+        case .calm: return "🌊"
+        case .focused: return "🎯"
+        case .vibrant: return "🌈"
+        case .indigo: return "🌌"
+        case .green: return "🌿"
+        }
     }
     var isPremium: Bool { self != .energetic }
 }

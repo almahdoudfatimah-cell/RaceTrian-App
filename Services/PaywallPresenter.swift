@@ -187,16 +187,20 @@ extension View {
 
 // MARK: - Preview
 
-#Preview("Premium Gate") {
-    PremiumGateView()
-}
+private struct PaywallPresenterPreviews: PreviewProvider {
+    static var previews: some View {
+        Group {
+            PremiumGateView()
+                .previewDisplayName("Premium Gate")
 
-#Preview("Premium Badge") {
-    VStack(spacing: 20) {
-        PremiumBadge(size: 12)
-        PremiumBadge(size: 16)
-        PremiumBadge(size: 24)
-        PremiumBadge(size: 32, color: .orange)
+            VStack(spacing: 20) {
+                PremiumBadge(size: 12)
+                PremiumBadge(size: 16)
+                PremiumBadge(size: 24)
+                PremiumBadge(size: 32, color: .orange)
+            }
+            .padding()
+            .previewDisplayName("Premium Badge")
+        }
     }
-    .padding()
 }

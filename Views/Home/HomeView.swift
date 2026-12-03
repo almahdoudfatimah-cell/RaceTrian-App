@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(\.colorScheme) private var scheme
+    @ObservedObject private var profileStore = ProfileStore.shared
     @StateObject private var moodStore = MoodStore.shared
     @ObservedObject private var taskStore = WeekTaskStore.shared
     private var tasks: [PlanTask] { taskStore.tasks(for: Date()) }
@@ -52,7 +53,7 @@ struct HomeView: View {
                     Button { showingNotifications = true } label: {
                         Image(systemName: "bell.badge.fill")
                             .font(.system(size: Theme.toolbarIconSize(17)))
-                            .foregroundStyle(Theme.primary)
+                            .foregroundStyle(profileStore.appTheme.primaryColor)
                     }
                 }
             }
@@ -102,6 +103,8 @@ private struct GreetingTitle: View {
 
 /// Shortcut grid so every main feature is reachable from Home.
 private struct HomeFeatureGrid: View {
+    @ObservedObject private var profileStore = ProfileStore.shared
+
     private enum Target {
         case tab(Int)
         case screen(AnyView)
@@ -114,8 +117,9 @@ private struct HomeFeatureGrid: View {
         let target: Target
     }
 
-    private let shortcuts: [Shortcut] = [
-        Shortcut(id: "Plan", icon: "calendar.badge.clock", color: Theme.primary, target: .tab(1)),
+    private var shortcuts: [Shortcut] {
+        [
+        Shortcut(id: "Plan", icon: "calendar.badge.clock", color: profileStore.appTheme.primaryColor, target: .tab(1)),
         Shortcut(id: "Training", icon: "figure.run", color: .red, target: .screen(AnyView(TrainingTrackingView()))),
         Shortcut(id: "Nutrition", icon: "fork.knife", color: .green, target: .screen(AnyView(NutritionView()))),
         Shortcut(id: "Mood", icon: "face.smiling", color: .yellow, target: .screen(AnyView(MoodView()))),
@@ -127,7 +131,8 @@ private struct HomeFeatureGrid: View {
         Shortcut(id: "Goals", icon: "target", color: Theme.secondary, target: .tab(2)),
         Shortcut(id: "Projects", icon: "folder.fill", color: .cyan, target: .tab(3)),
         Shortcut(id: "More", icon: "square.grid.2x2.fill", color: .gray, target: .tab(4))
-    ]
+        ]
+    }
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 12)]
 

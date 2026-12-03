@@ -1,5 +1,7 @@
 import SwiftUI
 
+#if !os(watchOS)
+
 enum Theme {
     /// Shared horizontal page padding so every tab's content edges line up on iPad.
     static func pagePadding(_ phone: CGFloat) -> CGFloat {
@@ -665,3 +667,5 @@ struct FormAnalysisView: View {
         .navigationTitle("Form Analysis")
     }
 }
+
+#endif

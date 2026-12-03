@@ -68,7 +68,7 @@ private struct GoalCard: View {
                 }
                 .frame(height: 8)
 
-                Text("\(Int(goal.progress * 100))% complete")
+                Text("\(goal.progress, format: .percent.precision(.fractionLength(0))) complete")
                     .font(.system(size: Theme.fontSize(11), weight: .medium, design: .rounded))
                     .foregroundStyle(.secondary)
             }

@@ -472,13 +472,13 @@ private struct TimeCard: View {
 // MARK: - Shared header
 
 struct StepHeader: View {
-    let eyebrow: String
-    let title: String
-    let subtitle: String
+    let eyebrow: LocalizedStringResource
+    let title: LocalizedStringResource
+    let subtitle: LocalizedStringResource
 
     var body: some View {
         VStack(spacing: 8) {
-            Text(eyebrow.uppercased())
+            Text(eyebrow)
                 .font(.system(.caption, design: .rounded, weight: .bold))
                 .tracking(1.4)
                 .foregroundStyle(Theme.primary)
@@ -646,7 +646,7 @@ struct AIAssistantStep: View {
 
 struct ThemeSelectionStep: View {
     @Binding var selected: String
-    private let themes = ["Indigo", "Purple", "Blue", "Green", "Orange", "Pink"]
+    private let themes = AppTheme.allCases
     
     var body: some View {
         VStack(spacing: 24) {
@@ -655,21 +655,21 @@ struct ThemeSelectionStep: View {
                        subtitle: "Pick a color that inspires you")
             
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), spacing: 16) {
-                ForEach(themes, id: \.self) { theme in
+                ForEach(themes) { theme in
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                            selected = theme
+                            selected = theme.rawValue
                         }
                     } label: {
                         VStack(spacing: 8) {
                             Circle()
-                                .fill(colorForTheme(theme))
+                                .fill(theme.primaryColor)
                                 .frame(width: 60, height: 60)
                                 .overlay(
                                     Circle()
-                                        .stroke(selected == theme ? Color.primary : Color.clear, lineWidth: 3)
+                                        .stroke(selected == theme.rawValue ? Color.primary : Color.clear, lineWidth: 3)
                                 )
-                            Text(theme)
+                            Text(theme.rawValue)
                                 .font(.system(.caption, design: .rounded, weight: .semibold))
                         }
                     }
@@ -679,18 +679,6 @@ struct ThemeSelectionStep: View {
             .padding(.horizontal, 24)
         }
         .padding(.horizontal, 4)
-    }
-    
-    private func colorForTheme(_ theme: String) -> Color {
-        switch theme {
-        case "Indigo": return .indigo
-        case "Purple": return .purple
-        case "Blue": return .blue
-        case "Green": return .green
-        case "Orange": return .orange
-        case "Pink": return .pink
-        default: return .indigo
-        }
     }
 }
 
@@ -928,7 +916,7 @@ struct FinalStep: View {
 
 struct LanguageStep: View {
     @Binding var selected: String
-    private let languages = ["English", "Spanish", "French", "German", "Chinese", "Japanese", "Arabic", "Portuguese"]
+    private let languages = ["English"]
     
     var body: some View {
         ScrollView {
@@ -1256,7 +1244,7 @@ private struct GoalPreview: View {
                     .tint(color)
             }
             
-            Text("60%")
+            Text(0.6, format: .percent)
                 .font(.system(.caption, design: .rounded, weight: .bold))
                 .foregroundStyle(.secondary)
         }

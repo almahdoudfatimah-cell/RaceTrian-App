@@ -500,7 +500,7 @@ public struct TodayView: View {
                     
                     Spacer()
                     
-                    Text("71%")
+                    Text(0.71, format: .percent)
                         .font(.system(size: Theme.fontSize(28), weight: .bold, design: .rounded))
                         .foregroundStyle(Theme.primary)
                 }

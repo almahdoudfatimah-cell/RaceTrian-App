@@ -28,7 +28,7 @@
     "_developerTeamID" : "38TW2AKHTL",
     "_disableDialogs" : false,
     "_failTransactionsEnabled" : false,
-    "_lastSynchronizedDate" : 813895821.20545805,
+    "_lastSynchronizedDate" : 817677048.83765197,
     "_locale" : "en_US",
     "_renewalBillingIssuesEnabled" : false,
     "_storefront" : "USA",
@@ -52,6 +52,45 @@
       ],
       "name" : "Premium Access",
       "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "50.0",
+              "displayPrice" : "50.0",
+              "internalID" : "6840733745_BILLED_UPFRONT",
+              "isEnabled" : true
+            }
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "50.0",
+          "familyShareable" : false,
+          "groupNumber" : 4,
+          "internalID" : "6840733745",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+            {
+              "description" : "Access all premium features with a monthly subscription.",
+              "displayName" : "Premium Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "Perminium__Monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Perminium Monthly",
+          "subscriptionGroupID" : "22263825",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
         {
           "adHocOffers" : [
 
@@ -109,7 +148,7 @@
           ],
           "displayPrice" : "117.99",
           "familyShareable" : false,
-          "groupNumber" : 2,
+          "groupNumber" : 3,
           "internalID" : "6797187612",
           "introductoryOffers" : [
 

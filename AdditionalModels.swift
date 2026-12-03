@@ -14,6 +14,8 @@ enum AppTheme: String, CaseIterable, Identifiable, Codable {
     case calm = "Calm"
     case focused = "Focused"
     case vibrant = "Vibrant"
+    case indigo = "Indigo"
+    case green = "Green"
     
     var id: String { rawValue }
     
@@ -23,6 +25,8 @@ enum AppTheme: String, CaseIterable, Identifiable, Codable {
         case .calm: return .blue
         case .focused: return .purple
         case .vibrant: return .pink
+        case .indigo: return .indigo
+        case .green: return .green
         }
     }
     
@@ -32,6 +36,8 @@ enum AppTheme: String, CaseIterable, Identifiable, Codable {
         case .calm: return "Peaceful and balanced"
         case .focused: return "Minimal distractions"
         case .vibrant: return "Bright and cheerful"
+        case .indigo: return "Deep and inspiring"
+        case .green: return "Fresh and energizing"
         }
     }
 }

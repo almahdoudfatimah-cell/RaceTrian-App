@@ -114,7 +114,7 @@ struct ProjectDetailView: View {
                         }
                     }.frame(height: 8)
                 }
-                Text("\(Int(project.progress * 100))%")
+                Text("\(project.progress, format: .percent.precision(.fractionLength(0)))")
                     .font(.system(size: Theme.fontSize(22), weight: .heavy, design: .rounded))
                     .foregroundStyle(project.category.tint)
             }

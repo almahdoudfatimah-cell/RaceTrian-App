@@ -72,33 +72,38 @@ struct PerformanceGoalsScreen: View {
     @State private var target = 10
 
     var body: some View {
-        Form {
-            Section("Add a goal") {
-                TextField("Goal name", text: $title)
-                TextField("Unit, e.g. km or sessions", text: $unit)
-                TextField("Target", value: $target, format: .number)
-                    .keyboardType(.numberPad)
-                Button("Add Goal") {
+        ScrollView {
+            VStack(spacing: 20) {
+                PerformanceTrackingHeader(goalCount: records.goals.count)
+                PerformanceGoalComposer(title: $title, unit: $unit, target: $target) {
                     records.goals.append(PerformanceGoal(title: title.trimmingCharacters(in: .whitespacesAndNewlines), target: target, unit: unit.trimmingCharacters(in: .whitespacesAndNewlines)))
                     records.saveGoals()
                     title = ""
                 }
-                .foregroundStyle(.black)
-                .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || unit.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || target < 1 || target > 100000)
-            }
-            Section("Your goals") {
+
                 if records.goals.isEmpty {
-                    Text("Add your first goal, then update your progress here.")
+                    ContentUnavailableView("No goals yet", systemImage: "target", description: Text("Add a performance goal to begin tracking progress."))
+                        .frame(maxWidth: .infinity, minHeight: 220)
+                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16)], spacing: 16) {
+                        ForEach($records.goals) { $goal in
+                            PerformanceGoalRow(goal: $goal) {
+                                records.goals.removeAll { $0.id == goal.id }
+                                records.saveGoals()
+                            }
+                        }
+                    }
                 }
-                ForEach($records.goals) { $goal in
-                    PerformanceGoalRow(goal: $goal)
-                }
-                .onDelete { offsets in
-                    records.goals.remove(atOffsets: offsets)
-                    records.saveGoals()
+
+                if let error = records.error {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
                 }
             }
-            if let error = records.error { Text(error) }
+            .frame(maxWidth: 900)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
         .onChange(of: records.goals.map(\.progress)) { _, _ in records.saveGoals() }
         .navigationTitle("Performance Tracking")
@@ -108,6 +113,7 @@ struct PerformanceGoalsScreen: View {
 
 private struct PerformanceGoalRow: View {
     @Binding var goal: PerformanceGoal
+    let delete: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -116,10 +122,68 @@ private struct PerformanceGoalRow: View {
             ProgressView(value: Double(goal.progress), total: Double(goal.target))
             Stepper("\(goal.progress) / \(goal.target) \(goal.unit)", value: $goal.progress, in: 0...goal.target)
             if goal.progress == goal.target {
-                Text("Goal achieved").font(.caption)
+                Label("Goal achieved", systemImage: "trophy.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.green)
             }
+            Button("Delete Goal", systemImage: "trash", role: .destructive, action: delete)
+                .font(.caption.weight(.semibold))
         }
-        .padding(.vertical, 6)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
+    }
+}
+
+private struct PerformanceTrackingHeader: View {
+    let goalCount: Int
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .font(.title)
+                .foregroundStyle(.white)
+                .frame(width: 58, height: 58)
+                .background(.orange.gradient, in: RoundedRectangle(cornerRadius: 18))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Build measurable progress")
+                    .font(.title2.bold())
+                Text("\(goalCount) active \(goalCount == 1 ? "goal" : "goals")")
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+private struct PerformanceGoalComposer: View {
+    @Binding var title: String
+    @Binding var unit: String
+    @Binding var target: Int
+    let add: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Add a goal").font(.headline)
+            TextField("Goal name", text: $title)
+                .textFieldStyle(.roundedBorder)
+            HStack(spacing: 12) {
+                TextField("Unit, e.g. km", text: $unit)
+                    .textFieldStyle(.roundedBorder)
+                TextField("Target", value: $target, format: .number)
+                    .keyboardType(.numberPad)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: 150)
+            }
+            Button("Add Goal", systemImage: "plus", action: add)
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+                .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || unit.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || target < 1 || target > 100000)
+        }
+        .padding(20)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
     }
 }
 
@@ -128,25 +192,37 @@ struct WorkoutSessionsScreen: View {
     @State private var adding = false
 
     var body: some View {
-        List {
-            if let error = records.error { Text(error) }
-            if records.sessions.isEmpty {
-                ContentUnavailableView("No sessions yet", systemImage: "dumbbell", description: Text("Tap Add Session to log your workout."))
-            }
-            ForEach(records.sessions) { session in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(session.title).font(.headline)
-                    Text(session.date, format: .dateTime.month().day().year().hour().minute())
-                        .font(.caption).foregroundStyle(.secondary)
-                    Text("\(session.minutes) minutes")
-                    if !session.notes.isEmpty { Text(session.notes).font(.subheadline) }
+        ScrollView {
+            VStack(spacing: 20) {
+                WorkoutLoggerHeader(
+                    sessionCount: records.sessions.count,
+                    totalMinutes: records.sessions.reduce(0) { $0 + $1.minutes },
+                    add: { adding = true }
+                )
+
+                if records.sessions.isEmpty {
+                    ContentUnavailableView("No sessions yet", systemImage: "dumbbell", description: Text("Tap Add Session to log your first workout."))
+                        .frame(maxWidth: .infinity, minHeight: 280)
+                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 270), spacing: 16)], spacing: 16) {
+                        ForEach(records.sessions) { session in
+                            WorkoutSessionCard(session: session) {
+                                records.sessions.removeAll { $0.id == session.id }
+                                records.saveSessions()
+                            }
+                        }
+                    }
                 }
-                .padding(.vertical, 6)
+
+                if let error = records.error {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
+                }
             }
-            .onDelete { offsets in
-                records.sessions.remove(atOffsets: offsets)
-                records.saveSessions()
-            }
+            .frame(maxWidth: 900)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
         .navigationTitle("Workout Logger")
         .toolbar {
@@ -161,6 +237,68 @@ struct WorkoutSessionsScreen: View {
             }
         }
         .appPageTheme()
+    }
+}
+
+private struct WorkoutLoggerHeader: View {
+    let sessionCount: Int
+    let totalMinutes: Int
+    let add: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Your workout history").font(.title2.bold())
+                    Text("Log each session and keep your training consistent.")
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 12)
+                Button("Add Session", systemImage: "plus", action: add)
+                    .buttonStyle(.borderedProminent)
+                    .tint(.orange)
+            }
+            HStack(spacing: 12) {
+                Label("\(sessionCount) sessions", systemImage: "figure.run")
+                Spacer()
+                Label("\(totalMinutes) minutes", systemImage: "clock.fill")
+            }
+            .font(.subheadline.weight(.semibold))
+        }
+        .padding(20)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+private struct WorkoutSessionCard: View {
+    let session: LoggedWorkoutSession
+    let delete: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                Image(systemName: "dumbbell.fill")
+                    .foregroundStyle(.orange)
+                Text(session.title).font(.headline)
+                Spacer()
+                Button("Delete", systemImage: "trash", role: .destructive, action: delete)
+                    .labelStyle(.iconOnly)
+            }
+            Text(session.date, format: .dateTime.month().day().year().hour().minute())
+                .font(.caption).foregroundStyle(.secondary)
+            Label("\(session.minutes) minutes", systemImage: "clock")
+                .font(.subheadline.weight(.semibold))
+            if !session.notes.isEmpty {
+                Text(session.notes)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(4)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
     }
 }
 
@@ -205,40 +343,122 @@ struct StrengthLevelsScreen: View {
     @State private var requirement = ""
 
     var body: some View {
-        Form {
-            Section("Add a strength level") {
-                TextField("Level name, e.g. Beginner", text: $title)
-                TextField("Target, e.g. squat 40 kg for 5 reps", text: $requirement, axis: .vertical)
-                Button("Add Level") {
+        ScrollView {
+            VStack(spacing: 20) {
+                StrengthProgressHeader(
+                    achieved: records.levels.filter(\.achieved).count,
+                    total: records.levels.count
+                )
+                StrengthLevelComposer(title: $title, requirement: $requirement) {
                     records.levels.append(StrengthLevel(title: title.trimmingCharacters(in: .whitespacesAndNewlines), requirement: requirement.trimmingCharacters(in: .whitespacesAndNewlines)))
                     records.saveLevels()
                     title = ""
                     requirement = ""
                 }
-                .foregroundStyle(.black)
-                .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || requirement.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
-            Section("Your levels") {
-                if records.levels.isEmpty { Text("Create levels and mark each one when you reach its target.") }
-                ForEach($records.levels) { $level in
-                    Toggle(isOn: $level.achieved) {
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(level.title).font(.headline)
-                            Text(level.requirement).font(.subheadline)
-                            Text(level.achieved ? "Achieved" : "In progress").font(.caption)
+
+                if records.levels.isEmpty {
+                    ContentUnavailableView("No strength levels", systemImage: "dumbbell.fill", description: Text("Create a level and mark it complete when you reach the target."))
+                        .frame(maxWidth: .infinity, minHeight: 240)
+                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16)], spacing: 16) {
+                        ForEach($records.levels) { $level in
+                            StrengthLevelCard(level: $level) {
+                                records.levels.removeAll { $0.id == level.id }
+                                records.saveLevels()
+                            }
                         }
                     }
                 }
-                .onDelete { offsets in
-                    records.levels.remove(atOffsets: offsets)
-                    records.saveLevels()
+
+                if let error = records.error {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
                 }
             }
-            if let error = records.error { Text(error) }
+            .frame(maxWidth: 900)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
         .onChange(of: records.levels.map(\.achieved)) { _, _ in records.saveLevels() }
         .navigationTitle("Strength Progress")
         .appPageTheme()
+    }
+}
+
+private struct StrengthProgressHeader: View {
+    let achieved: Int
+    let total: Int
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "dumbbell.fill")
+                .font(.title)
+                .foregroundStyle(.white)
+                .frame(width: 58, height: 58)
+                .background(.purple.gradient, in: RoundedRectangle(cornerRadius: 18))
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Build strength step by step")
+                    .font(.title2.bold())
+                Text("\(achieved) of \(total) levels achieved")
+                    .foregroundStyle(.secondary)
+                ProgressView(value: Double(achieved), total: Double(max(total, 1)))
+                    .tint(.purple)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+private struct StrengthLevelComposer: View {
+    @Binding var title: String
+    @Binding var requirement: String
+    let add: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Add a strength level").font(.headline)
+            TextField("Level name, e.g. Beginner", text: $title)
+                .textFieldStyle(.roundedBorder)
+            TextField("Target, e.g. squat 40 kg for 5 reps", text: $requirement, axis: .vertical)
+                .lineLimit(2...4)
+                .textFieldStyle(.roundedBorder)
+            Button("Add Level", systemImage: "plus", action: add)
+                .buttonStyle(.borderedProminent)
+                .tint(.purple)
+                .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || requirement.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .padding(20)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+private struct StrengthLevelCard: View {
+    @Binding var level: StrengthLevel
+    let delete: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top) {
+                Image(systemName: level.achieved ? "checkmark.seal.fill" : "figure.strengthtraining.traditional")
+                    .foregroundStyle(level.achieved ? .green : .purple)
+                Text(level.title).font(.headline)
+                Spacer()
+                Button("Delete", systemImage: "trash", role: .destructive, action: delete)
+                    .labelStyle(.iconOnly)
+            }
+            Text(level.requirement)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Toggle(level.achieved ? "Achieved" : "In progress", isOn: $level.achieved)
+                .font(.subheadline.weight(.semibold))
+                .tint(.green)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
     }
 }
 
@@ -307,17 +527,18 @@ struct LiveStepsScreen: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        Form {
-            Section("Today") {
-                Text(steps.count.map { $0.formatted() } ?? "—")
-                    .font(.largeTitle.bold()).monospacedDigit()
-                Text(steps.status).font(.subheadline)
-                Button(enabled ? "Refresh Steps" : "Enable Step Counting") {
+        ScrollView {
+            VStack(spacing: 20) {
+                StepsHeroCard(count: steps.count, target: 10_000)
+                StepsStatusCard(status: steps.status, enabled: enabled) {
                     enabled = true
                     steps.start()
                 }
-                .foregroundStyle(.black)
+                StepsTipGrid()
             }
+            .frame(maxWidth: 760)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
         .navigationTitle("Steps Counter")
         .onAppear { if enabled { steps.start() } }
@@ -327,6 +548,95 @@ struct LiveStepsScreen: View {
             else if phase == .background { steps.stop() }
         }
         .appPageTheme()
+    }
+}
+
+private struct StepsHeroCard: View {
+    let count: Int?
+    let target: Int
+
+    var body: some View {
+        VStack(spacing: 18) {
+            ZStack {
+                Circle()
+                    .stroke(.orange.opacity(0.18), lineWidth: 16)
+                Circle()
+                    .trim(from: 0, to: min(Double(count ?? 0) / Double(target), 1))
+                    .stroke(.orange.gradient, style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                VStack(spacing: 3) {
+                    Image(systemName: "figure.walk")
+                        .font(.title2)
+                        .foregroundStyle(.orange)
+                    Text(count.map { $0.formatted() } ?? "—")
+                        .font(.largeTitle.bold())
+                        .monospacedDigit()
+                    Text("steps today")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 190, height: 190)
+
+            Text("Daily goal: \(target.formatted()) steps")
+                .font(.headline)
+            ProgressView(value: Double(count ?? 0), total: Double(target))
+                .tint(.orange)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28))
+    }
+}
+
+private struct StepsStatusCard: View {
+    let status: String
+    let enabled: Bool
+    let refresh: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Motion & Fitness", systemImage: "iphone.gen3.motion")
+                .font(.headline)
+            Text(status)
+                .foregroundStyle(.secondary)
+            Button(enabled ? "Refresh Steps" : "Enable Step Counting", systemImage: "arrow.clockwise", action: refresh)
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+private struct StepsTipGrid: View {
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 16)], spacing: 16) {
+            StepsTipCard(icon: "calendar", title: "Move throughout the day", detail: "A few short walks can make your goal easier to reach.")
+            StepsTipCard(icon: "flame.fill", title: "Build consistency", detail: "Aim for a repeatable daily total before increasing your target.")
+        }
+    }
+}
+
+private struct StepsTipCard: View {
+    let icon: String
+    let title: LocalizedStringResource
+    let detail: LocalizedStringResource
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundStyle(.orange)
+            Text(title).font(.headline)
+            Text(detail)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 145, alignment: .topLeading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
     }
 }
 

@@ -581,20 +581,28 @@ private struct AddWatchBoardActivityView: View {
                         .pickerStyle(.navigationLink)
                     }
 
-                    Button {
-                        store.addBoardActivity(title: title, start: start, durationMinutes: durationMinutes, on: board)
-                        WatchNotificationManager.shared.scheduleAfterUserAction()
-                        dismiss()
-                    } label: {
-                        Text("Add")
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundStyle(WatchTheme.ink)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4)
+                    HStack {
+                        Spacer(minLength: 0)
+                        Button {
+                            store.addBoardActivity(title: title, start: start, durationMinutes: durationMinutes, on: board)
+                            WatchNotificationManager.shared.scheduleAfterUserAction()
+                            dismiss()
+                        } label: {
+                            Text("Add")
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .foregroundStyle(canSave ? WatchTheme.ink : WatchTheme.ink.opacity(0.55))
+                                .frame(width: 132, height: 44, alignment: .center)
+                                .multilineTextAlignment(.center)
+                                .background(
+                                    Capsule()
+                                        .fill(canSave ? WatchTheme.primary : WatchTheme.muted.opacity(0.35))
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!canSave)
+                        Spacer(minLength: 0)
                     }
-                    .buttonStyle(.glassProminent)
-                    .tint(WatchTheme.primary)
-                    .disabled(!canSave)
+                    .frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal, 4)
             }

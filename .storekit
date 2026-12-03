@@ -18,19 +18,19 @@
   ],
   "settings" : {
     "_applicationInternalID" : "6790601921",
-    "_askToBuyEnabled" : true,
-    "_billingGracePeriodEnabled" : true,
-    "_billingIssuesEnabled" : true,
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
     "_compatibilityTimeRate" : {
       "3" : 6,
       "5" : 1004
     },
     "_developerTeamID" : "38TW2AKHTL",
     "_disableDialogs" : false,
-    "_failTransactionsEnabled" : true,
+    "_failTransactionsEnabled" : false,
     "_lastSynchronizedDate" : 812713120.90654898,
     "_locale" : "en_US",
-    "_renewalBillingIssuesEnabled" : true,
+    "_renewalBillingIssuesEnabled" : false,
     "_storefront" : "USA",
     "_storeKitErrors" : [
       {
@@ -38,7 +38,7 @@
           "index" : 2,
           "type" : "generic"
         },
-        "enabled" : true,
+        "enabled" : false,
         "name" : "Load Products"
       },
       {
@@ -46,7 +46,7 @@
           "index" : 1,
           "type" : "purchase"
         },
-        "enabled" : true,
+        "enabled" : false,
         "name" : "Purchase"
       },
       {
@@ -62,7 +62,7 @@
           "index" : 2,
           "type" : "generic"
         },
-        "enabled" : true,
+        "enabled" : false,
         "name" : "App Store Sync"
       },
       {
@@ -78,7 +78,7 @@
           "index" : 3,
           "type" : "generic"
         },
-        "enabled" : true,
+        "enabled" : false,
         "name" : "App Transaction"
       },
       {
@@ -102,7 +102,7 @@
           "index" : 4,
           "type" : "generic"
         },
-        "enabled" : true,
+        "enabled" : false,
         "name" : "Offer Code Redeem Sheet"
       }
     ],

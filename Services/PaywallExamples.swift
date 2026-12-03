@@ -345,6 +345,8 @@ struct PaywallIntegrationExamples: View {
 
 // MARK: - Preview
 
-#Preview {
-    PaywallIntegrationExamples()
+private struct PaywallIntegrationExamplesPreview: PreviewProvider {
+    static var previews: some View {
+        PaywallIntegrationExamples()
+    }
 }

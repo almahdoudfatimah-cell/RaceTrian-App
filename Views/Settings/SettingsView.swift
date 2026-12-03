@@ -97,7 +97,7 @@ struct SettingsView: View {
             NavigationLink {
                 CoachView()
             } label: {
-                Label("AI Coach", systemImage: "sparkles.rectangle.stack.fill")
+                Label("Alex AI Coach", systemImage: "sparkles.rectangle.stack.fill")
             }
         }
     }

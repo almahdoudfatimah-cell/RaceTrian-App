@@ -5,7 +5,7 @@ import RevenueCat
 #endif
 import Combine
 
-final class PremiumStore: ObservableObject {
+final class PremiumStore: NSObject, ObservableObject {
     private var updatesTask: Task<Void, Never>?
 
     static let shared = PremiumStore()
@@ -39,7 +39,9 @@ final class PremiumStore: ObservableObject {
         PremiumPlan(rawValue: planRaw)
     }
 
-    private init() {
+    private override init() {
+        super.init()
+
         #if canImport(RevenueCat)
         // Ensure RevenueCat is configured as early as possible
         // (safe to call multiple times; configure is idempotent in practice when key matches)
@@ -312,7 +314,7 @@ enum PremiumPlan: String, CaseIterable, Identifiable {
     case monthly = "Monthly"
     case yearly = "Yearly"
 
-    static let allCases: [PremiumPlan] = [.weekly, .yearly]
+    static let allCases: [PremiumPlan] = [.weekly, .monthly, .yearly]
 
     var id: String { rawValue }
 
@@ -335,7 +337,7 @@ enum PremiumPlan: String, CaseIterable, Identifiable {
     var productIdentifier: String {
         switch self {
         case .weekly:  return "Perminium_Weekly"
-        case .monthly: return "Perminium_Monthly"
+        case .monthly: return "Perminium__Monthly"
         case .yearly:  return "Perminium_Yearly"
         }
     }

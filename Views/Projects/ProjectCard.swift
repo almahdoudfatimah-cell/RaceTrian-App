@@ -60,7 +60,7 @@ struct ProjectCard: View {
                     .font(.system(size: Theme.fontSize(12), weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text("\(Int(project.progress * 100))%")
+                Text("\(project.progress, format: .percent.precision(.fractionLength(0)))")
                     .font(.system(size: Theme.fontSize(13), weight: .bold, design: .rounded))
                     .foregroundStyle(project.category.tint)
             }

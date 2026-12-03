@@ -17,13 +17,12 @@ struct OnboardingView: View {
     @State private var trackMood: Bool = true
     @State private var trackHabits: Bool = true
     @State private var useAI: Bool = true
-    @State private var theme: String = "Indigo"
+    @State private var theme: String = AppTheme.energetic.rawValue
     @State private var weekStart: Int = 1
     @State private var timeFormat: Bool = false
     @State private var showQuotes: Bool = true
     @State private var privacyMode: Bool = false
     @State private var language: String = "English"
-    @AppStorage("appLanguage") private var appLanguage = "en"
     @State private var autoBackup: Bool = true
     @State private var soundEffects: Bool = true
     @State private var darkModePreference: String = "Auto"
@@ -59,12 +58,13 @@ struct OnboardingView: View {
                     .id(step)
             }
         }
-        .onChange(of: language) { _, selectedLanguage in
-            if selectedLanguage == "Arabic" {
-                appLanguage = "ar"
-            } else if selectedLanguage == "English" {
-                appLanguage = "en"
-            }
+        .onAppear {
+            language = "English"
+            theme = profile.appTheme.rawValue
+        }
+        .onChange(of: theme) { _, selectedTheme in
+            guard let appTheme = AppTheme(rawValue: selectedTheme) else { return }
+            profile.appTheme = appTheme
         }
         .safeAreaInset(edge: .bottom) {
             bottomButtons

@@ -587,7 +587,7 @@ struct BreakdownRow: View {
                 Text(distance)
                     .font(.system(size: Theme.fontSize(13), design: .rounded))
                     .foregroundStyle(.secondary)
-                Text("\(percentage)%")
+                Text("\(Double(percentage) / 100, format: .percent.precision(.fractionLength(0)))")
                     .font(.system(size: Theme.fontSize(14), weight: .bold, design: .rounded))
                     .foregroundStyle(color)
                     .frame(width: 45, alignment: .trailing)

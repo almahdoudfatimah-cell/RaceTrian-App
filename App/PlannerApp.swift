@@ -8,6 +8,7 @@ import RevenueCatUI
 
 @main
 struct RaceTrianApp: App {
+    @StateObject private var profileStore = ProfileStore.shared
     @State private var authenticationErrorMessage: String?
 
     init() {
@@ -32,9 +33,11 @@ struct RaceTrianApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(\.locale, Locale(identifier: "en"))
+                .environment(\.layoutDirection, .leftToRight)
                 .iPadTextSize()
                 .appPageTheme()
-                .tint(Color(red: 1.00, green: 0.82, blue: 0.00))
+                .tint(profileStore.appTheme.primaryColor)
                 .alert("Authentication Required", isPresented: Binding(
                     get: { authenticationErrorMessage != nil },
                     set: { if !$0 { authenticationErrorMessage = nil } }
@@ -46,11 +49,6 @@ struct RaceTrianApp: App {
                     Text(authenticationErrorMessage ?? "")
                 }
                 .onOpenURL { url in
-                    #if canImport(RevenueCat)
-                    if Purchases.shared.presentPaywall(from: url) {
-                        return
-                    }
-                    #endif
                     handleURL(url)
                 }
         }
@@ -89,7 +87,7 @@ private enum PaywallAuthenticationError: Error {
 @MainActor
 struct RootView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedAssessment = false
-    @AppStorage("appLanguage") private var appLanguage = "en"
+    @AppStorage("hasAcceptedTerms") private var hasAcceptedTerms = false
     @State private var entryStep: EntryStep = .onboarding
 
     var body: some View {
@@ -103,6 +101,11 @@ struct RootView: View {
                 switch entryStep {
                 case .onboarding:
                     OnboardingView {
+                        entryStep = hasAcceptedTerms ? .paywall : .terms
+                    }
+                case .terms:
+                    TermsAcceptanceGate {
+                        hasAcceptedTerms = true
                         entryStep = .paywall
                     }
                 case .paywall:
@@ -127,21 +130,75 @@ struct RootView: View {
                 }
             }
         }
-        .environment(\.locale, Locale(identifier: appLanguage))
-        .environment(\.layoutDirection, appLanguage == "ar" ? .rightToLeft : .leftToRight)
-        .id(appLanguage)
         .onReceive(NotificationCenter.default.publisher(for: .showSignIn)) { _ in
             entryStep = .signIn
         }
     }
 
     private func finishEntry() {
+        guard hasAcceptedTerms else { return }
         hasCompletedAssessment = true
+    }
+}
+
+private struct TermsAcceptanceGate: View {
+    @Environment(\.openURL) private var openURL
+    @State private var acceptsTerms = false
+
+    let onAccept: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 28) {
+                Spacer(minLength: 48)
+
+                Image(systemName: "doc.text.fill")
+                    .font(.system(size: Theme.fontSize(64), weight: .semibold))
+                    .foregroundStyle(Theme.heroGradient)
+
+                VStack(spacing: 10) {
+                    Text("Terms of Use")
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
+
+                    Text("You must review and accept the Terms of Use before entering RaceTrian.")
+                        .font(.system(.body, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+
+                Button("Review Terms of Use") {
+                    guard let url = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") else { return }
+                    openURL(url)
+                }
+                .font(.system(.headline, design: .rounded, weight: .semibold))
+
+                Toggle("I accept the Terms of Use.", isOn: $acceptsTerms)
+                    .font(.system(.headline, design: .rounded, weight: .semibold))
+                    .tint(Theme.primary)
+                    .padding(18)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                Button("Accept and Continue", action: onAccept)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 58)
+                    .background(Theme.heroGradient, in: Capsule())
+                    .disabled(!acceptsTerms)
+                    .opacity(acceptsTerms ? 1 : 0.5)
+
+                Spacer(minLength: 32)
+            }
+            .padding(.horizontal, Theme.pagePadding(24))
+            .frame(maxWidth: 620)
+            .frame(maxWidth: .infinity)
+        }
     }
 }
 
 private enum EntryStep {
     case onboarding
+    case terms
     case paywall
     case signUp
     case signIn

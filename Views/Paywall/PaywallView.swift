@@ -18,9 +18,13 @@ struct PaywallView: View {
     var onPurchaseComplete: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @ObservedObject private var premium = PremiumStore.shared
     @ObservedObject private var auth = AuthManager.shared
-    @State private var selectedPlanID: String = "freeTrial"
+    @State private var selectedPlanID: String = PremiumPlan.monthly.id
+    @State private var acceptedTerms = false
+    @State private var acceptedPrivacy = false
+    @State private var showPrivacyPolicy = false
     @State private var offerings: AppOfferings?
     @State private var isLoading = false
     @State private var showSuccess = false
@@ -53,27 +57,27 @@ struct PaywallView: View {
             lhs.linkedPremiumPlan?.rawValue == rhs.linkedPremiumPlan?.rawValue
         }
 
-        static let freeTrial = DisplayPlan(
-            id: "freeTrial",
-            title: "Free Trial",
-            subtitle: "Start with one week free, then $18 per week.",
-            price: "Free",
-            period: "",
-            savingsBadge: "1 Week Free",
-            linkedPremiumPlan: nil
-        )
         static let weekly = DisplayPlan(
             id: PremiumPlan.weekly.id,
-            title: "Perminium Weekly",
+            title: "Premium Weekly",
             subtitle: "$18 per week",
             price: "$18.00",
             period: "/week",
             savingsBadge: nil,
             linkedPremiumPlan: .weekly
         )
+        static let monthly = DisplayPlan(
+            id: PremiumPlan.monthly.id,
+            title: "Premium Monthly",
+            subtitle: "$50.00 per month",
+            price: "$50.00",
+            period: "/month",
+            savingsBadge: nil,
+            linkedPremiumPlan: .monthly
+        )
         static let yearly = DisplayPlan(
             id: PremiumPlan.yearly.id,
-            title: "Perminium Yearly",
+            title: "Premium Yearly",
             subtitle: "$117.99 per year - Best Value",
             price: "$117.99",
             period: "/year",
@@ -84,8 +88,8 @@ struct PaywallView: View {
 
     /// Available plans shown during upgrade.
     private var displayPlans: [DisplayPlan] = [
-        .freeTrial,
         .weekly,
+        .monthly,
         .yearly
     ]
 
@@ -116,7 +120,7 @@ struct PaywallView: View {
                     ScrollView {
                         VStack(spacing: 22) {
                             heroSection
-                            Text("One week free, then $18/week. You can switch to yearly at any time.")
+                            Text("Monthly Premium is selected. You can choose a different billing period below.")
                                 .font(.system(.footnote, design: .rounded))
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -151,6 +155,11 @@ struct PaywallView: View {
                                 }
                                 .padding(.vertical, 6)
                             }
+                            PurchaseAgreementSection(
+                                acceptedTerms: $acceptedTerms,
+                                acceptedPrivacy: $acceptedPrivacy,
+                                onShowPrivacyPolicy: { showPrivacyPolicy = true }
+                            )
                             purchaseButton
                             accountActions
                             smallPrint
@@ -168,6 +177,9 @@ struct PaywallView: View {
         .appPageTheme()
         .presentationSizing(.page)
         .interactiveDismissDisabled(premium.isPurchasing)
+        .sheet(isPresented: $showPrivacyPolicy) {
+            PrivacyPolicyView()
+        }
         .alert("Purchase Failed", isPresented: Binding(
             get: { premium.purchaseError != nil },
             set: { if !$0 { premium.purchaseError = nil } }
@@ -235,30 +247,7 @@ struct PaywallView: View {
     // MARK: - Price helper
 
     private func price(for displayPlan: DisplayPlan) -> String {
-        if displayPlan.id == "freeTrial" {
-            return displayPlan.price
-        }
-        let selectedOffering = PremiumStore.revenueCatOfferingID.flatMap { offerings?.all[$0] } ?? offerings?.current
-        guard let offering = selectedOffering else { return displayPlan.price }
-        #if canImport(RevenueCat)
-        guard let plan = displayPlan.linkedPremiumPlan else { return displayPlan.price }
-        let pkgType: PackageType = {
-            switch plan {
-            case .weekly:  return .weekly
-            case .monthly: return .monthly
-            case .yearly:  return .annual
-            }
-        }()
-        return offering.availablePackages
-            .first {
-                $0.identifier == plan.packageIdentifier ||
-                $0.storeProduct.productIdentifier == plan.productIdentifier ||
-                $0.packageType == pkgType
-            }?
-            .localizedPriceString ?? displayPlan.price
-        #else
-        return displayPlan.price
-        #endif
+        displayPlan.price
     }
     
     #if DEBUG
@@ -394,7 +383,7 @@ struct PaywallView: View {
                 .padding(.horizontal, 2)
 
             PaywallFeatureRow(icon: "infinity",                   color: Theme.primary,
-                              title: "Unlimited AI Coach",        subtitle: "Ask for workouts, pacing, recovery, and habit support")
+                              title: "Unlimited Alex AI Coach",   subtitle: "Ask Alex for workouts, pacing, recovery, and habit support")
             PaywallFeatureRow(icon: "calendar.badge.clock",       color: Theme.secondary,
                               title: "Adaptive Training Plans",   subtitle: "Build daily and weekly plans around your real schedule")
             PaywallFeatureRow(icon: "chart.line.uptrend.xyaxis",  color: Theme.accent,
@@ -421,16 +410,19 @@ struct PaywallView: View {
         .padding(.top, 4)
     }
 
+    private var hasAcceptedPurchaseRules: Bool {
+        acceptedTerms && acceptedPrivacy
+    }
+
     private var purchaseButton: some View {
         Button {
+            guard hasAcceptedPurchaseRules else { return }
             Task {
-                // Determine plan to purchase:
-                // If free trial selected, purchase weekly plan by default after trial
                 let planToPurchase: PremiumPlan
-                if selectedPlanID == "freeTrial" {
+                if selectedPlanID == PremiumPlan.weekly.id {
                     planToPurchase = .weekly
-                } else if selectedPlanID == PremiumPlan.weekly.id {
-                    planToPurchase = .weekly
+                } else if selectedPlanID == PremiumPlan.monthly.id {
+                    planToPurchase = .monthly
                 } else if selectedPlanID == PremiumPlan.yearly.id {
                     planToPurchase = .yearly
                 } else {
@@ -470,7 +462,8 @@ struct PaywallView: View {
             .background(Theme.heroGradient, in: Capsule())
             .shadow(color: Theme.primary.opacity(0.5), radius: 18, x: 0, y: 10)
         }
-        .disabled(premium.isPurchasing)
+        .disabled(premium.isPurchasing || !hasAcceptedPurchaseRules)
+        .opacity(hasAcceptedPurchaseRules ? 1 : 0.55)
         .buttonStyle(PressScaleButtonStyle())
         .contentShape(Rectangle())
         .padding(.top, 4)
@@ -515,11 +508,18 @@ struct PaywallView: View {
                 .multilineTextAlignment(.center)
 
             HStack(spacing: 14) {
-                Text("Terms").underline()
-                Text("Privacy").underline()
+                Button("Terms") {
+                    if let url = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") {
+                        openURL(url)
+                    }
+                }
+                Button("Privacy") {
+                    showPrivacyPolicy = true
+                }
             }
             .font(.system(.caption2, design: .rounded))
             .foregroundStyle(.secondary)
+            .buttonStyle(.plain)
             .padding(.top, 4)
         }
         .padding(.top, 6)
@@ -550,6 +550,126 @@ struct PaywallView: View {
 }
 
 // MARK: - Subviews
+
+private struct PurchaseAgreementSection: View {
+    @Environment(\.openURL) private var openURL
+
+    @Binding var acceptedTerms: Bool
+    @Binding var acceptedPrivacy: Bool
+    let onShowPrivacyPolicy: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Required before payment")
+                .font(.system(.headline, design: .rounded, weight: .bold))
+
+            agreementToggle(
+                "I accept the Terms of Use.",
+                isOn: $acceptedTerms
+            )
+            agreementToggle(
+                "I accept the Privacy Policy.",
+                isOn: $acceptedPrivacy
+            )
+
+            HStack(spacing: 16) {
+                Button("Review Terms of Use") {
+                    if let url = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") {
+                        openURL(url)
+                    }
+                }
+                Button("Review Privacy Policy", action: onShowPrivacyPolicy)
+            }
+            .font(.system(.caption, design: .rounded, weight: .semibold))
+            .foregroundStyle(Theme.primary)
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .glassCard(cornerRadius: 18, tint: Theme.primary)
+    }
+
+    private func agreementToggle(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            Text(title)
+                .font(.system(.footnote, design: .rounded))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(Theme.primary)
+    }
+}
+
+private struct PrivacyPolicyView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Privacy Policy")
+                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                        Text("Last updated: October 24, 2023")
+                            .font(.system(.subheadline, design: .rounded))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    PrivacyPolicySection(
+                        title: "1. Information We Collect",
+                        content: "When you use RaceTrian planner, we collect information you provide directly to us, such as when you create an account, enter goals, or communicate with us. This includes your name, email address, and the contents of your task lists and goals.\n\nWe also automatically collect certain information about your device and how you interact with our services, including IP address, browser type, and usage data to help us improve the experience."
+                    )
+                    PrivacyPolicySection(
+                        title: "2. How We Use AI",
+                        content: "Your goal inputs are processed by our AI partners (such as OpenAI) to generate your tracks and sprints. We do not use your personal identifying information to train these models, and your data is transmitted securely via API. We recommend not putting highly sensitive personal data (like passwords or financial info) into your task titles."
+                    )
+                    PrivacyPolicySection(
+                        title: "3. Data Security",
+                        content: "We implement reasonable security measures to protect your personal information from unauthorized access, alteration, or disclosure. However, no data transmission over the internet is completely secure, and we cannot guarantee absolute security."
+                    )
+                    PrivacyPolicySection(
+                        title: "4. Sharing of Information",
+                        content: "We do not sell your personal information. We may share information with third-party service providers (like Stripe for billing or AWS for hosting) strictly for the purpose of operating our service."
+                    )
+                    PrivacyPolicySection(
+                        title: "5. Your Rights",
+                        content: "You have the right to access, correct, or delete your personal data. You can manage your information from your Account Settings or by contacting our support team. Upon account deletion, your data will be permanently removed from our active servers within 30 days."
+                    )
+                    PrivacyPolicySection(
+                        title: "6. Contact Us",
+                        content: "If you have questions or concerns about this Privacy Policy, please contact us at privacy@racetrian.com."
+                    )
+                }
+                .padding(22)
+                .frame(maxWidth: 720, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .navigationTitle("Privacy Policy")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct PrivacyPolicySection: View {
+    let title: LocalizedStringKey
+    let content: LocalizedStringKey
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.system(.headline, design: .rounded, weight: .bold))
+            Text(content)
+                .font(.system(.body, design: .rounded))
+                .foregroundStyle(.secondary)
+                .lineSpacing(3)
+        }
+    }
+}
 
 private struct PaywallStatPill: View {
     let title: String

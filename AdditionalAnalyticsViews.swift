@@ -182,7 +182,7 @@ struct CompetitionReadinessView: View {
                             .rotationEffect(.degrees(-90))
                         
                         VStack {
-                            Text("\(Int(readinessScore * 100))%")
+                            Text("\(readinessScore, format: .percent.precision(.fractionLength(0)))")
                                 .font(.system(size: Theme.fontSize(44), weight: .bold, design: .rounded))
                                 .foregroundStyle(Theme.primary)
                             Text("Ready")
@@ -246,7 +246,7 @@ struct FactorRow: View {
             }
             .frame(width: 100, height: 8)
             
-            Text("\(Int(score * 100))%")
+            Text("\(score, format: .percent.precision(.fractionLength(0)))")
                 .font(.caption.bold())
                 .foregroundStyle(Theme.textSecondary)
                 .frame(width: 40, alignment: .trailing)

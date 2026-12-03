@@ -1,6 +1,7 @@
 #if !os(watchOS)
 import SwiftUI
 import Combine
+import Charts
 
 @MainActor
 struct ProfileView: View {
@@ -221,14 +222,6 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "waveform.path.ecg",
-                            title: "Zone Training",
-                            subtitle: "Heart rate zone workouts",
-                            color: .pink,
-                            destination: AnyView(ZoneTrainingView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "stopwatch.fill",
                             title: "Workout Timer",
                             subtitle: "Custom timers & stopwatch",
@@ -245,7 +238,7 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "figure.swimming",
+                            icon: "water.waves",
                             title: "Swim Training",
                             subtitle: "Pool workouts & technique",
                             color: Color(red: 0.2, green: 0.6, blue: 0.9),
@@ -352,14 +345,6 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "ruler.fill",
-                            title: "Measurements",
-                            subtitle: "Arms, chest, waist & more",
-                            color: Color(red: 0.5, green: 0.6, blue: 0.9),
-                            destination: AnyView(MeasurementsView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "clock.arrow.circlepath",
                             title: "Workout Duration",
                             subtitle: "Time spent training",
@@ -393,8 +378,8 @@ struct ProfileView: View {
                         
                         NavigationMenuRow(
                             icon: "wind",
-                            title: "VO2 Max Tracker",
-                            subtitle: "Monitor cardio fitness level",
+                            title: "VO₂ Max Teacher",
+                            subtitle: "Learn about and monitor cardio fitness",
                             color: Color(red: 0.0, green: 0.7, blue: 0.8),
                             destination: AnyView(VO2MaxTrackerView())
                         )
@@ -424,14 +409,6 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "figure.stairs",
-                            title: "Elevation Gain",
-                            subtitle: "Track climbing & altitude",
-                            color: Color(red: 0.5, green: 0.3, blue: 0.1),
-                            destination: AnyView(ElevationGainView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "bed.double.circle.fill",
                             title: "Recovery Score",
                             subtitle: "Track sleep & recovery metrics",
@@ -445,14 +422,6 @@ struct ProfileView: View {
                             subtitle: "Monitor stretching & mobility",
                             color: Color(red: 0.8, green: 0.4, blue: 0.7),
                             destination: AnyView(FlexibilityTrackerView())
-                        )
-                        
-                        NavigationMenuRow(
-                            icon: "thermometer.medium",
-                            title: "Training Zones",
-                            subtitle: "Power, pace & HR zone analysis",
-                            color: Color(red: 0.9, green: 0.5, blue: 0.3),
-                            destination: AnyView(TrainingZonesView())
                         )
                         
                         NavigationMenuRow(
@@ -493,15 +462,15 @@ struct ProfileView: View {
                         NavigationMenuRow(
                             icon: "fork.knife",
                             title: "Nutrition",
-                            subtitle: "Meal schedule and notes",
+                            subtitle: "AI nutrition and calorie coach",
                             color: .green,
                             destination: AnyView(NutritionView())
                         )
                         
                         NavigationMenuRow(
                             icon: "bed.double.fill",
-                            title: "Sleep Tracker",
-                            subtitle: "Monitor your sleep quality",
+                            title: "Sleep Teacher",
+                            subtitle: "Learn better sleep habits and track recovery",
                             color: Color(red: 0.4, green: 0.3, blue: 0.8),
                             destination: AnyView(SleepTrackerView())
                         )
@@ -594,13 +563,6 @@ struct ProfileView: View {
                             destination: AnyView(MealPlanningView())
                         )
                         
-                        NavigationMenuRow(
-                            icon: "chart.bar.fill",
-                            title: "Macro Tracker",
-                            subtitle: "Protein, carbs & fats",
-                            color: Color(red: 0.3, green: 0.7, blue: 0.4),
-                            destination: AnyView(MacroTrackerView())
-                        )
                     }
                     
                     // Motivation & Learning Section
@@ -630,14 +592,6 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "brain.head.profile",
-                            title: "Learning Decks",
-                            subtitle: "Study & memorize anything",
-                            color: Color(red: 0.2, green: 0.7, blue: 0.9),
-                            destination: AnyView(LearningDecksView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "book.fill",
                             title: "Study Guides",
                             subtitle: "Educational resources & notes",
@@ -662,22 +616,6 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "newspaper.fill",
-                            title: "Training Articles",
-                            subtitle: "Expert tips & techniques",
-                            color: Color(red: 0.4, green: 0.6, blue: 0.8),
-                            destination: AnyView(TrainingArticlesView())
-                        )
-                        
-                        NavigationMenuRow(
-                            icon: "video.fill",
-                            title: "Video Tutorials",
-                            subtitle: "Learn proper form & technique",
-                            color: Color(red: 0.8, green: 0.2, blue: 0.5),
-                            destination: AnyView(VideoTutorialsView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "person.2.wave.2.fill",
                             title: "Community Stories",
                             subtitle: "Success stories & inspiration",
@@ -688,22 +626,6 @@ struct ProfileView: View {
                     
                     // Equipment & Gear Section
                     CategorySection(title: "Equipment & Gear") {
-                        NavigationMenuRow(
-                            icon: "shoeprints.fill",
-                            title: "Shoe Tracker",
-                            subtitle: "Track mileage & replacements",
-                            color: Color(red: 0.6, green: 0.4, blue: 0.2),
-                            destination: AnyView(ShoeTrackerView())
-                        )
-                        
-                        NavigationMenuRow(
-                            icon: "bicycle",
-                            title: "Bike Maintenance",
-                            subtitle: "Service history & reminders",
-                            color: Color(red: 0.2, green: 0.5, blue: 0.9),
-                            destination: AnyView(BikeMaintenanceView())
-                        )
-                        
                         NavigationMenuRow(
                             icon: "applewatch",
                             title: "Device Sync",
@@ -739,13 +661,6 @@ struct ProfileView: View {
                             destination: AnyView(SavedLocationsView())
                         )
                         
-                        NavigationMenuRow(
-                            icon: "sunrise.fill",
-                            title: "Sunrise/Sunset",
-                            subtitle: "Plan early/late workouts",
-                            color: Color(red: 1.0, green: 0.7, blue: 0.3),
-                            destination: AnyView(SunriseSunsetView())
-                        )
                     }
                     
                     // Premium & Advanced Section
@@ -759,27 +674,11 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "chart.pie.fill",
-                            title: "Advanced Analytics",
-                            subtitle: "Deep dive into your data",
-                            color: Color(red: 0.6, green: 0.3, blue: 0.9),
-                            destination: AnyView(AdvancedAnalyticsView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "sparkles.rectangle.stack.fill",
                             title: "AI Training Plans",
                             subtitle: "Personalized AI coaching",
                             color: Color(red: 0.4, green: 0.8, blue: 0.9),
                             destination: AnyView(AITrainingPlansView())
-                        )
-                        
-                        NavigationMenuRow(
-                            icon: "brain.fill",
-                            title: "Performance Insights",
-                            subtitle: "AI-powered recommendations",
-                            color: Color(red: 0.8, green: 0.4, blue: 0.6),
-                            destination: AnyView(PerformanceInsightsView())
                         )
                         
                         NavigationMenuRow(
@@ -834,22 +733,6 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "share.circle.fill",
-                            title: "Share Activity",
-                            subtitle: "Post your workouts",
-                            color: Color(red: 0.4, green: 0.5, blue: 0.9),
-                            destination: AnyView(ShareActivityView())
-                        )
-                        
-                        NavigationMenuRow(
-                            icon: "camera.circle.fill",
-                            title: "Social Feed",
-                            subtitle: "See what friends are doing",
-                            color: Color(red: 0.9, green: 0.4, blue: 0.7),
-                            destination: AnyView(SocialFeedView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "person.3.fill",
                             title: "Training Groups",
                             subtitle: "Join workout communities",
@@ -865,13 +748,6 @@ struct ProfileView: View {
                             destination: AnyView(ChallengesView())
                         )
                         
-                        NavigationMenuRow(
-                            icon: "heart.circle.fill",
-                            title: "Activity Likes",
-                            subtitle: "Your liked workouts",
-                            color: Color(red: 1.0, green: 0.2, blue: 0.4),
-                            destination: AnyView(ActivityLikesView())
-                        )
                     }
                     
                     // Settings Section
@@ -936,14 +812,6 @@ struct ProfileView: View {
                     // Support Section
                     CategorySection(title: "Support") {
                         NavigationMenuRow(
-                            icon: "questionmark.circle.fill",
-                            title: "Help Center",
-                            subtitle: "FAQs and guides",
-                            color: .orange,
-                            destination: AnyView(HelpCenterView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "envelope.fill",
                             title: "Contact Us",
                             subtitle: "Get in touch with support",
@@ -960,27 +828,11 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
-                            icon: "megaphone.fill",
-                            title: "What's New",
-                            subtitle: "Latest features & updates",
-                            color: Color(red: 0.4, green: 0.7, blue: 0.9),
-                            destination: AnyView(WhatsNewView())
-                        )
-                        
-                        NavigationMenuRow(
                             icon: "info.circle.fill",
                             title: "About",
                             subtitle: "App version & credits",
                             color: Color(red: 0.6, green: 0.6, blue: 0.6),
                             destination: AnyView(AboutView())
-                        )
-                        
-                        NavigationMenuRow(
-                            icon: "ladybug.fill",
-                            title: "Report Bug",
-                            subtitle: "Help us improve the app",
-                            color: .red,
-                            destination: AnyView(ReportBugView())
                         )
                     }
                     
@@ -1097,7 +949,7 @@ struct ProfileView: View {
                     withAnimation {
                         AuthManager.shared.signOut()
                         UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
-                        NotificationCenter.default.post(name: .showSignIn, object: nil)
+                        NotificationCenter.default.post(name: Notification.Name("showSignIn"), object: nil)
                     }
                 }
                 Button("Cancel", role: .cancel) {}
@@ -2224,33 +2076,21 @@ struct ProfileSettingsView: View {
     @ObservedObject private var store: ProfileStore = .shared
     
     var body: some View {
-        Form {
-            Section("Personal Information") {
+        SettingsPageLayout {
+            SettingsPageHeader(icon: "person.crop.circle.fill", title: "Profile", subtitle: "Your identity across RaceTrian", color: .orange)
+            SettingsCard(title: "Personal Information") {
+                SettingsValueRow(label: "Name", value: store.name, icon: "person.fill")
+                Divider()
                 HStack {
-                    Text("Name")
+                    Label("Avatar", systemImage: "face.smiling")
                     Spacer()
-                    Text(store.name)
-                        .foregroundStyle(.secondary)
-                }
-                
-                HStack {
-                    Text("Avatar")
-                    Spacer()
-                    Text(store.avatarEmoji)
-                        .font(.system(size: Theme.fontSize(28)))
+                    Text(store.avatarEmoji).font(.title)
                 }
             }
-            
-            Section("About") {
-                HStack {
-                    Text("Tagline")
-                    Spacer()
-                    Text(store.tagline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.trailing)
-                }
+            SettingsCard(title: "About You") {
+                SettingsValueRow(label: "Tagline", value: store.tagline, icon: "quote.bubble.fill")
             }
-        }.appPageTheme()
+        }
         .navigationTitle("Profile")
     }
 }
@@ -2259,21 +2099,17 @@ struct AppearanceSettingsView: View {
     @ObservedObject private var store: ProfileStore = .shared
     
     var body: some View {
-        Form {
-            Section("Display") {
+        SettingsPageLayout {
+            SettingsPageHeader(icon: "paintpalette.fill", title: "Appearance", subtitle: "Personalize how the app looks and feels", color: .purple)
+            SettingsCard(title: "Display") {
                 Toggle("Compact Mode", isOn: $store.compactMode)
+                Divider()
                 Toggle("Haptic Feedback", isOn: $store.haptics)
             }
-            
-            Section("Theme") {
-                HStack {
-                    Text("Current Theme")
-                    Spacer()
-                    Text(store.appThemeRaw)
-                        .foregroundStyle(.secondary)
-                }
+            SettingsCard(title: "Theme") {
+                SettingsValueRow(label: "Current Theme", value: store.appThemeRaw, icon: "circle.lefthalf.filled")
             }
-        }.appPageTheme()
+        }
         .navigationTitle("Appearance")
     }
 }
@@ -2282,37 +2118,102 @@ struct NotificationSettingsView: View {
     @ObservedObject private var store: ProfileStore = .shared
     
     var body: some View {
-        Form {
-            Section("Daily Notifications") {
+        SettingsPageLayout {
+            SettingsPageHeader(icon: "bell.badge.fill", title: "Notifications", subtitle: "Choose when RaceTrian can remind you", color: .red)
+            SettingsCard(title: "Daily Notifications") {
                 Toggle("Morning Briefing", isOn: $store.morningBriefing)
                 if store.morningBriefing {
-                    HStack {
-                        Text("Time")
-                        Spacer()
-                        Text("\(store.morningNotifHour):00")
-                            .foregroundStyle(.secondary)
-                    }
+                    SettingsValueRow(label: "Morning Time", value: "\(store.morningNotifHour):00", icon: "sunrise.fill")
                 }
-                
+                Divider()
                 Toggle("Evening Review", isOn: $store.eveningReview)
                 if store.eveningReview {
-                    HStack {
-                        Text("Time")
-                        Spacer()
-                        Text("\(store.eveningNotifHour):00")
-                            .foregroundStyle(.secondary)
-                    }
+                    SettingsValueRow(label: "Evening Time", value: "\(store.eveningNotifHour):00", icon: "moon.stars.fill")
                 }
             }
-            
-            Section("Reminders") {
+            SettingsCard(title: "Reminders") {
                 Toggle("Habit Reminders", isOn: $store.habitReminders)
+                Divider()
                 Toggle("Focus Alerts", isOn: $store.focusAlerts)
+                Divider()
                 Toggle("AI Insights", isOn: $store.aiInsights)
+                Divider()
                 Toggle("Weekly Report", isOn: $store.weeklyReport)
             }
-        }.appPageTheme()
+        }
         .navigationTitle("Notifications")
+    }
+}
+
+struct SettingsPageLayout<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ZStack {
+            PaperBackground()
+            ScrollView {
+                VStack(spacing: 18) { content }
+                    .frame(maxWidth: 760)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 18)
+            }
+        }
+        .appPageTheme()
+    }
+}
+
+struct SettingsPageHeader: View {
+    let icon: String
+    let title: LocalizedStringResource
+    let subtitle: LocalizedStringResource
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: icon)
+                .font(.title)
+                .foregroundStyle(.white)
+                .frame(width: 58, height: 58)
+                .background(color.gradient, in: RoundedRectangle(cornerRadius: 18))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.title2.bold())
+                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .glassCard(cornerRadius: 24, tint: color)
+    }
+}
+
+struct SettingsCard<Content: View>: View {
+    let title: LocalizedStringResource
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title).font(.headline)
+            content
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(cornerRadius: 20)
+    }
+}
+
+struct SettingsValueRow: View {
+    let label: LocalizedStringResource
+    let value: String
+    let icon: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Label { Text(label) } icon: { Image(systemName: icon).foregroundStyle(.orange) }
+            Spacer(minLength: 16)
+            Text(value)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+        }
     }
 }
 
@@ -2436,13 +2337,7 @@ struct RateAppView: View {
 
 struct PersonalCoachView: View {
     var body: some View {
-        TrainingFeatureDashboard(
-            title: "Personal Coach",
-            subtitle: "Build a focused session from your current goal",
-            icon: "person.fill.checkmark",
-            color: Theme.rose,
-            focusItems: ["Choose today's priority", "Complete the coached session", "Log effort and feedback"]
-        )
+        CoachView()
     }
 }
 
@@ -2602,13 +2497,106 @@ struct YogaStretchingView: View {
 
 struct HealthTrendsView: View {
     var body: some View {
-        EmptyStateView(
-            icon: "chart.line.uptrend.xyaxis.circle.fill",
-            title: "Health Trends",
-            subtitle: "Long-term health and wellness analytics",
-            color: Color(red: 0.5, green: 0.8, blue: 0.4)
-        )
+        ScrollView {
+            VStack(spacing: 18) {
+                HealthTrendsHeader()
+                HealthMetricGrid()
+                HealthTrendChart()
+                HealthTrendInsights()
+            }
+            .frame(maxWidth: 900)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 18)
+        }
         .navigationTitle("Health Trends")
+        .appPageTheme()
+    }
+}
+
+private struct HealthTrendsHeader: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "chart.line.uptrend.xyaxis.circle.fill")
+                .font(.title)
+                .foregroundStyle(.white)
+                .frame(width: 58, height: 58)
+                .background(.green.gradient, in: RoundedRectangle(cornerRadius: 18))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Your health at a glance").font(.title2.bold())
+                Text("Follow changes in recovery, sleep, and activity over time.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .glassCard(cornerRadius: 24, tint: .green)
+    }
+}
+
+private struct HealthMetricGrid: View {
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 14)], spacing: 14) {
+            HealthMetricCard(title: "Wellness", value: "82", detail: "+4 this month", icon: "heart.fill", color: .pink)
+            HealthMetricCard(title: "Sleep", value: "7.6 h", detail: "Stable", icon: "bed.double.fill", color: .indigo)
+            HealthMetricCard(title: "Active", value: "46 min", detail: "+8 min average", icon: "figure.run", color: .orange)
+            HealthMetricCard(title: "Resting HR", value: "61 bpm", detail: "Down 2 bpm", icon: "waveform.path.ecg", color: .red)
+        }
+    }
+}
+
+private struct HealthMetricCard: View {
+    let title: LocalizedStringResource
+    let value: LocalizedStringResource
+    let detail: LocalizedStringResource
+    let icon: String
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: icon).foregroundStyle(color).font(.title2)
+            Text(value).font(.title2.bold())
+            Text(title).font(.subheadline.weight(.semibold))
+            Text(detail).font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+        .glassCard(cornerRadius: 20, tint: color)
+    }
+}
+
+private struct HealthTrendChart: View {
+    private let values = [68, 71, 70, 75, 77, 80, 82]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Seven-day wellness trend").font(.headline)
+            Chart(Array(values.enumerated()), id: \.offset) { index, value in
+                LineMark(x: .value("Day", index + 1), y: .value("Score", value))
+                    .foregroundStyle(.green.gradient)
+                    .interpolationMethod(.catmullRom)
+                PointMark(x: .value("Day", index + 1), y: .value("Score", value))
+                    .foregroundStyle(.green)
+            }
+            .chartYScale(domain: 60...90)
+            .frame(height: 220)
+        }
+        .padding(20)
+        .glassCard(cornerRadius: 22, tint: .green)
+    }
+}
+
+private struct HealthTrendInsights: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Insights").font(.headline)
+            Label("Your wellness score is improving alongside more consistent sleep.", systemImage: "sparkles")
+            Label("Keep tomorrow's training moderate to protect the positive recovery trend.", systemImage: "figure.cooldown")
+        }
+        .font(.subheadline)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(cornerRadius: 22)
     }
 }
 
@@ -2683,20 +2671,21 @@ struct BackupSyncView: View {
 }
 
 struct LanguageRegionView: View {
-    @AppStorage("appLanguage") private var appLanguage = "en"
-
     var body: some View {
-        Form {
-            Section {
-                Picker("App Language", selection: $appLanguage) {
-                    Label("English", systemImage: "character.book.closed").tag("en")
-                    Label("العربية", systemImage: "character.book.closed.fill").tag("ar")
+        SettingsPageLayout {
+            SettingsPageHeader(icon: "globe", title: "Language & Region", subtitle: "Language and regional display preferences", color: .blue)
+            SettingsCard(title: "App Language") {
+                HStack(spacing: 12) {
+                    Label("English", systemImage: "character.book.closed.fill")
+                    Spacer()
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
                 }
-                .pickerStyle(.inline)
-            } header: {
-                Text("Language")
-            } footer: {
-                Text("The app updates immediately and uses right-to-left layout for Arabic.")
+                Text("English is currently used throughout the app.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            SettingsCard(title: "Region") {
+                SettingsValueRow(label: "Format", value: "System Default", icon: "calendar")
             }
         }
         .navigationTitle("Language & Region")
@@ -2707,12 +2696,7 @@ struct LanguageRegionView: View {
 
 struct ConnectedAppsView: View {
     var body: some View {
-        EmptyStateView(
-            icon: "link.circle.fill",
-            title: "Connected Apps",
-            subtitle: "Strava, Garmin, Apple Health & more",
-            color: Color(red: 0.9, green: 0.4, blue: 0.6)
-        )
+        PlaceholderView(title: "Connected Apps", subtitle: "Coming soon", icon: "link.circle.fill")
         .navigationTitle("Connected Apps")
     }
 }
@@ -2830,25 +2814,20 @@ private struct AppUpdateItem: Identifiable {
 
 struct AboutView: View {
     var body: some View {
-        EmptyStateView(
-            icon: "info.circle.fill",
-            title: "About",
-            subtitle: "App version, credits, and information",
-            color: Color(red: 0.6, green: 0.6, blue: 0.6)
-        )
+        SettingsPageLayout {
+            SettingsPageHeader(icon: "info.circle.fill", title: "About RaceTrian", subtitle: "Your daily training and wellbeing companion", color: .gray)
+            SettingsCard(title: "Application") {
+                SettingsValueRow(label: "Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0", icon: "app.badge")
+                Divider()
+                SettingsValueRow(label: "Build", value: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1", icon: "hammer.fill")
+            }
+            SettingsCard(title: "Made for Your Progress") {
+                Text("RaceTrian brings planning, tracking, coaching, recovery, and wellbeing tools together in one place.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
         .navigationTitle("About")
-    }
-}
-
-struct ReportBugView: View {
-    var body: some View {
-        EmptyStateView(
-            icon: "ladybug.fill",
-            title: "Report Bug",
-            subtitle: "Help us improve by reporting issues",
-            color: .red
-        )
-        .navigationTitle("Report Bug")
     }
 }
 
@@ -3220,7 +3199,7 @@ struct SwimTrainingView: View {
         TrainingFeatureDashboard(
             title: "Swim Training",
             subtitle: "Develop technique, endurance, and open-water confidence",
-            icon: "figure.swimming",
+            icon: "water.waves",
             color: .cyan,
             focusItems: ["Complete the technique warm-up", "Swim the main set", "Log distance and splits"]
         )
@@ -3267,13 +3246,7 @@ struct WaterIntakeView: View {
 
 struct MealPlanningView: View {
     var body: some View {
-        EmptyStateView(
-            icon: "carrot.fill",
-            title: "Meal Planning",
-            subtitle: "Weekly meal prep, shopping lists & healthy recipes",
-            color: Color(red: 1.0, green: 0.6, blue: 0.0)
-        )
-        .navigationTitle("Meal Planning")
+        CoachView()
     }
 }
 

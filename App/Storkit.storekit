@@ -7,8 +7,8 @@
 
   ],
   "settings" : {
-    "_applicationInternalID" : "6738049283",
-    "_developerTeamID" : "YOUR_TEAM_ID",
+    "_applicationInternalID" : "6790601921",
+    "_developerTeamID" : "38TW2AKHTL",
     "_failTransactionsEnabled" : false,
     "_lastSynchronizedDate" : 749433600.0,
     "_locale" : "en_US",
@@ -76,7 +76,7 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "4.99",
+          "displayPrice" : "50.0",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "6738049284",
@@ -92,7 +92,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.racetrian.premium.monthly",
+          "productID" : "Perminium__Monthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Premium Monthly",
           "subscriptionGroupID" : "21482494",
@@ -105,7 +105,7 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "49.99",
+          "displayPrice" : "117.99",
           "familyShareable" : false,
           "groupNumber" : 2,
           "internalID" : "6738049286",
@@ -121,7 +121,7 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.racetrian.premium.yearly",
+          "productID" : "Perminium_Yearly",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Premium Yearly",
           "subscriptionGroupID" : "21482494",
@@ -134,21 +134,21 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "14.99",
+          "displayPrice" : "18.0",
           "familyShareable" : false,
           "groupNumber" : 3,
           "internalID" : "6738049288",
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "Access all premium features with quarterly subscription",
-              "displayName" : "Premium Quarterly",
+              "description" : "Access all premium features with a weekly subscription",
+              "displayName" : "Premium Weekly",
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.racetrian.premium.quarterly",
-          "recurringSubscriptionPeriod" : "P3M",
-          "referenceName" : "Premium Quarterly",
+          "productID" : "Perminium_Weekly",
+          "recurringSubscriptionPeriod" : "P1W",
+          "referenceName" : "Premium Weekly",
           "subscriptionGroupID" : "21482494",
           "type" : "RecurringSubscription"
         }

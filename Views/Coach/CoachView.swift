@@ -127,9 +127,12 @@ struct CoachView: View {
 
                 HStack(alignment: .bottom, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("AI Coach")
+                        Text("Alex")
                             .font(.system(size: Theme.fontSize(22), weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
+                        Text("Your RaceTrian AI Coach")
+                            .font(.system(size: Theme.fontSize(12), weight: .semibold, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.85))
                     }
                     Spacer()
                     // Online indicator
@@ -149,9 +152,9 @@ struct CoachView: View {
             // Welcome message bubble below the card
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Welcome to RaceTrian 👋")
+                    Text("Hi, I'm Alex 👋")
                         .font(.system(size: Theme.fontSize(15), weight: .bold, design: .rounded))
-                    Text("Ask me anything about planning, habits, focus, or wellbeing. I'm here to help you thrive.")
+                    Text("I'm your RaceTrian coach. Ask me about training plans, race preparation, habits, focus, recovery, or wellbeing.")
                         .font(.system(size: Theme.fontSize(14), design: .rounded))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -254,7 +257,7 @@ struct CoachView: View {
     // MARK: Input bar
     private var inputBar: some View {
         HStack(spacing: 10) {
-            TextField("Message your coach…", text: $inputText, axis: .vertical)
+            TextField("Message Alex…", text: $inputText, axis: .vertical)
                 .font(.system(size: Theme.fontSize(15), design: .rounded))
                 .lineLimit(1...4)
                 .focused($inputFocused)

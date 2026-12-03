@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct HomeHeroCard: View {
+    @ObservedObject private var profileStore = ProfileStore.shared
+
     let completion: Double
     let doneCount: Int
     let totalCount: Int
@@ -18,12 +20,12 @@ struct HomeHeroCard: View {
                 .strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
                 .allowsHitTesting(false)
         )
-        .shadow(color: Theme.primary.opacity(0.25), radius: 20, x: 0, y: 12)
+        .shadow(color: profileStore.appTheme.primaryColor.opacity(0.25), radius: 20, x: 0, y: 12)
     }
 
     private var heroBackground: some View {
         ZStack {
-            Theme.heroGradient
+            profileStore.appTheme.gradient
             Circle()
                 .fill(Color.white.opacity(0.18))
                 .frame(width: 220, height: 220)
@@ -72,7 +74,7 @@ struct HomeHeroCard: View {
                 .rotationEffect(.degrees(-90))
                 .animation(.easeOut(duration: 0.8), value: completion)
             VStack(spacing: 0) {
-                Text("\(Int(completion * 100))%")
+                Text("\(completion, format: .percent.precision(.fractionLength(0)))")
                     .font(.system(size: Theme.fontSize(22), weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Text("today")

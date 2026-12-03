@@ -246,7 +246,7 @@ private struct GoalDetailRow: View {
                         .trim(from: 0, to: goal.progress)
                         .stroke(goal.color, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    Text("\(Int(goal.progress * 100))%")
+                    Text("\(goal.progress, format: .percent.precision(.fractionLength(0)))")
                         .font(.system(size: Theme.fontSize(11), weight: .bold, design: .rounded))
                         .foregroundStyle(goal.color)
                 }

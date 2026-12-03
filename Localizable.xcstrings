@@ -47,6 +47,9 @@
         }
       }
     },
+    "%@" : {
+
+    },
     "%@ – %@" : {
       "localizations" : {
         "ar" : {
@@ -114,6 +117,9 @@
           }
         }
       }
+    },
+    "%@ complete" : {
+
     },
     "%@ going" : {
       "localizations" : {
@@ -215,6 +221,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%lld من ٥"
+          }
+        }
+      }
+    },
+    "%lld active %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld active %2$@"
           }
         }
       }
@@ -361,6 +377,16 @@
         }
       }
     },
+    "%lld of %lld levels achieved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld levels achieved"
+          }
+        }
+      }
+    },
     "%lld of %lld milestones completed" : {
       "localizations" : {
         "ar" : {
@@ -441,6 +467,9 @@
         }
       }
     },
+    "%lld options" : {
+
+    },
     "%lld project%@ locked" : {
       "localizations" : {
         "ar" : {
@@ -486,6 +515,9 @@
           }
         }
       }
+    },
+    "%lld sessions" : {
+
     },
     "%lld sessions · %@ planned hours" : {
       "localizations" : {
@@ -672,6 +704,7 @@
       }
     },
     "%lld%% complete" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -786,6 +819,12 @@
         }
       }
     },
+    "+4 this month" : {
+
+    },
+    "+8 min average" : {
+
+    },
     "✓" : {
 
     },
@@ -810,6 +849,9 @@
     "🔥🔥🔥 TEST VIEW 🔥🔥🔥" : {
 
     },
+    "1. Information We Collect" : {
+
+    },
     "1. Simple Button" : {
       "localizations" : {
         "ar" : {
@@ -820,6 +862,9 @@
         }
       }
     },
+    "2. How We Use AI" : {
+
+    },
     "2. Premium Gate Check" : {
       "localizations" : {
         "ar" : {
@@ -829,6 +874,9 @@
           }
         }
       }
+    },
+    "3. Data Security" : {
+
     },
     "3. Premium Gate View" : {
       "localizations" : {
@@ -860,6 +908,9 @@
         }
       }
     },
+    "4. Sharing of Information" : {
+
+    },
     "5 of 7 days completed" : {
       "localizations" : {
         "ar" : {
@@ -890,6 +941,9 @@
         }
       }
     },
+    "5. Your Rights" : {
+
+    },
     "6. Coach Quota System" : {
       "localizations" : {
         "ar" : {
@@ -900,6 +954,9 @@
         }
       }
     },
+    "6. Contact Us" : {
+
+    },
     "7. Settings with Premium" : {
       "localizations" : {
         "ar" : {
@@ -909,6 +966,9 @@
           }
         }
       }
+    },
+    "7.6 h" : {
+
     },
     "9:30 AM, 2:15 PM" : {
       "localizations" : {
@@ -950,7 +1010,11 @@
         }
       }
     },
+    "46 min" : {
+
+    },
     "60%" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -960,7 +1024,11 @@
         }
       }
     },
+    "61 bpm" : {
+
+    },
     "71%" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -980,6 +1048,9 @@
         }
       }
     },
+    "82" : {
+
+    },
     "A daily AI-powered diary and life assistant that helps you plan your day, organize your work hours, and improve your life with personalized insights and smart scheduling." : {
       "localizations" : {
         "ar" : {
@@ -989,6 +1060,9 @@
           }
         }
       }
+    },
+    "A few short walks can make your goal easier to reach." : {
+
     },
     "A short motto or goal…" : {
       "localizations" : {
@@ -1009,6 +1083,15 @@
           }
         }
       }
+    },
+    "About RaceTrian" : {
+
+    },
+    "About You" : {
+
+    },
+    "Accept and Continue" : {
+
     },
     "Access Premium Feature" : {
       "localizations" : {
@@ -1109,6 +1192,9 @@
           }
         }
       }
+    },
+    "Active" : {
+
     },
     "Active ✅" : {
       "localizations" : {
@@ -1272,6 +1358,9 @@
           }
         }
       }
+    },
+    "Add a performance goal to begin tracking progress." : {
+
     },
     "Add a race dream" : {
       "localizations" : {
@@ -1574,6 +1663,7 @@
       }
     },
     "Add your first goal, then update your progress here." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1723,6 +1813,9 @@
         }
       }
     },
+    "AI-powered insights" : {
+
+    },
     "AI-powered planning" : {
       "localizations" : {
         "ar" : {
@@ -1733,6 +1826,9 @@
         }
       }
     },
+    "Aim for a repeatable daily total before increasing your target." : {
+
+    },
     "Alerts" : {
       "localizations" : {
         "ar" : {
@@ -1742,6 +1838,9 @@
           }
         }
       }
+    },
+    "Alex" : {
+
     },
     "All analytics are completely anonymous" : {
       "localizations" : {
@@ -1833,6 +1932,12 @@
         }
       }
     },
+    "Anonymous Analytics" : {
+
+    },
+    "Anonymous data helps us make the app better" : {
+
+    },
     "App" : {
       "localizations" : {
         "ar" : {
@@ -1856,6 +1961,12 @@
         }
       }
     },
+    "Apple Health" : {
+
+    },
+    "Application" : {
+
+    },
     "Are you sure you want to sign out?" : {
       "localizations" : {
         "ar" : {
@@ -1867,6 +1978,7 @@
       }
     },
     "Ask me anything about planning, habits, focus, or wellbeing. I'm here to help you thrive." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1955,6 +2067,9 @@
           }
         }
       }
+    },
+    "Automatic backups" : {
+
     },
     "Automatically send crash reports to help fix bugs" : {
       "localizations" : {
@@ -2096,6 +2211,9 @@
         }
       }
     },
+    "Break reminders" : {
+
+    },
     "Breathing Exercises" : {
       "localizations" : {
         "ar" : {
@@ -2105,6 +2223,18 @@
           }
         }
       }
+    },
+    "Build" : {
+
+    },
+    "Build better habits" : {
+
+    },
+    "Build consistency" : {
+
+    },
+    "Build measurable progress" : {
+
     },
     "Build progress in every part of your life" : {
       "localizations" : {
@@ -2125,6 +2255,9 @@
           }
         }
       }
+    },
+    "Build strength step by step" : {
+
     },
     "Build the next 7 days" : {
       "localizations" : {
@@ -2336,6 +2469,12 @@
         }
       }
     },
+    "Choose when RaceTrian can remind you" : {
+
+    },
+    "Choose when your week begins" : {
+
+    },
     "Choose your holiday arrival and departure dates. Each day has its own plan." : {
       "localizations" : {
         "ar" : {
@@ -2345,6 +2484,15 @@
           }
         }
       }
+    },
+    "Choose your language" : {
+
+    },
+    "Choose your preferred color scheme" : {
+
+    },
+    "Choose your theme" : {
+
     },
     "Choose your trip dates. Edit the itinerary to match confirmed departures and arrivals." : {
       "localizations" : {
@@ -2395,6 +2543,9 @@
           }
         }
       }
+    },
+    "Coach" : {
+
     },
     "Coach Messages Remaining" : {
       "localizations" : {
@@ -2615,6 +2766,9 @@
         }
       }
     },
+    "Control how your information is used" : {
+
+    },
     "Could not save this meal. Please try again." : {
       "localizations" : {
         "ar" : {
@@ -2644,6 +2798,9 @@
           }
         }
       }
+    },
+    "Create a level and mark it complete when you reach the target." : {
+
     },
     "Create a new Race Vision Board" : {
       "localizations" : {
@@ -2696,6 +2853,7 @@
       }
     },
     "Create levels and mark each one when you reach its target." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2885,6 +3043,12 @@
         }
       }
     },
+    "Daily goal: %@ steps" : {
+
+    },
+    "Daily inspiration" : {
+
+    },
     "Daily limit reached — Go Premium for unlimited" : {
       "localizations" : {
         "ar" : {
@@ -2944,6 +3108,9 @@
           }
         }
       }
+    },
+    "Data Controls" : {
+
     },
     "Date" : {
       "localizations" : {
@@ -3027,6 +3194,9 @@
           }
         }
       }
+    },
+    "Delete Goal" : {
+
     },
     "Delete habit" : {
       "localizations" : {
@@ -3118,6 +3288,9 @@
         }
       }
     },
+    "Diary" : {
+
+    },
     "Discover athletes with similar goals" : {
       "localizations" : {
         "ar" : {
@@ -3197,6 +3370,9 @@
           }
         }
       }
+    },
+    "Down 2 bpm" : {
+
     },
     "DREAM RACE" : {
       "localizations" : {
@@ -3470,6 +3646,12 @@
     "English" : {
 
     },
+    "English is currently used throughout the app." : {
+
+    },
+    "Enhance your experience with audio feedback" : {
+
+    },
     "Enter your account email and we'll send you a reset link." : {
       "localizations" : {
         "ar" : {
@@ -3529,6 +3711,9 @@
           }
         }
       }
+    },
+    "Evening Time" : {
+
     },
     "Everything included" : {
       "localizations" : {
@@ -3776,6 +3961,9 @@
         }
       }
     },
+    "Focus sessions" : {
+
+    },
     "Follow" : {
       "localizations" : {
         "ar" : {
@@ -3785,6 +3973,9 @@
           }
         }
       }
+    },
+    "Follow changes in recovery, sleep, and activity over time." : {
+
     },
     "Following" : {
       "localizations" : {
@@ -3836,6 +4027,9 @@
         }
       }
     },
+    "Format" : {
+
+    },
     "Free" : {
       "localizations" : {
         "ar" : {
@@ -3865,6 +4059,9 @@
           }
         }
       }
+    },
+    "Friends" : {
+
     },
     "Friends & Following" : {
       "localizations" : {
@@ -3905,6 +4102,9 @@
           }
         }
       }
+    },
+    "Get helpful reminders throughout your day" : {
+
     },
     "Get personalized training advice" : {
       "localizations" : {
@@ -4196,6 +4396,9 @@
         }
       }
     },
+    "Health" : {
+
+    },
     "HEALTH" : {
       "localizations" : {
         "ar" : {
@@ -4306,6 +4509,9 @@
         }
       }
     },
+    "Help us improve" : {
+
+    },
     "Help us improve by sharing your feedback" : {
       "localizations" : {
         "ar" : {
@@ -4336,6 +4542,9 @@
         }
       }
     },
+    "Hi, I'm Alex 👋" : {
+
+    },
     "Hide in app switcher" : {
 
     },
@@ -4343,6 +4552,9 @@
 
     },
     "Home" : {
+
+    },
+    "Home screen widgets" : {
 
     },
     "Hourly Forecast" : {
@@ -4366,13 +4578,34 @@
     "How did it feel?" : {
 
     },
+    "How do you focus best?" : {
+
+    },
+    "How long are your ideal focus sessions?" : {
+
+    },
+    "How should we display time?" : {
+
+    },
     "Hydration" : {
+
+    },
+    "I accept the Privacy Policy." : {
+
+    },
+    "I accept the Terms of Use." : {
+
+    },
+    "I'm your RaceTrian coach. Ask me about training plans, race preparation, habits, focus, recovery, or wellbeing." : {
 
     },
     "Ideal temperature and low wind" : {
 
     },
     "Ideas and lessons shared by the community" : {
+
+    },
+    "If you have questions or concerns about this Privacy Policy, please contact us at privacy@racetrian.com." : {
 
     },
     "If you see this, Xcode IS compiling new code!" : {
@@ -4391,6 +4624,9 @@
 
     },
     "Injury Prevention" : {
+
+    },
+    "Insights" : {
 
     },
     "Inspiring words to start your morning" : {
@@ -4423,6 +4659,12 @@
     "Keep holidays organized" : {
 
     },
+    "Keep tomorrow's training moderate to protect the positive recovery trend." : {
+
+    },
+    "Keep your data private and secure" : {
+
+    },
     "Keep your ideas, reminders, and planning notes here." : {
 
     },
@@ -4436,6 +4678,9 @@
 
     },
     "Language & Region" : {
+
+    },
+    "Language and regional display preferences" : {
 
     },
     "Last 7 Days" : {
@@ -4456,6 +4701,9 @@
     "Last sync" : {
 
     },
+    "Last updated: October 24, 2023" : {
+
+    },
     "Later" : {
 
     },
@@ -4471,7 +4719,13 @@
     "Learning Decks" : {
 
     },
+    "Let AI help plan your day and suggest improvements" : {
+
+    },
     "Let the AI build your full daily schedule" : {
+
+    },
+    "Let's get to know you" : {
 
     },
     "Level name, e.g. Beginner" : {
@@ -4483,7 +4737,13 @@
     "Listening… Speak your activity, then tap Stop." : {
 
     },
+    "Load" : {
+
+    },
     "Location" : {
+
+    },
+    "Log each session and keep your training consistent." : {
 
     },
     "Log Meal" : {
@@ -4502,6 +4762,9 @@
 
     },
     "Macro Tracker" : {
+
+    },
+    "Made for Your Progress" : {
 
     },
     "Manage" : {
@@ -4546,7 +4809,7 @@
     "Message %lld" : {
 
     },
-    "Message your coach…" : {
+    "Message Alex…" : {
 
     },
     "Message your planning chatbot…" : {
@@ -4574,6 +4837,12 @@
 
     },
     "Monthly Plan" : {
+
+    },
+    "Monthly Premium is selected. Choose another billing period below." : {
+
+    },
+    "Monthly Premium is selected. You can choose a different billing period below." : {
 
     },
     "Mood" : {
@@ -4618,7 +4887,16 @@
     "Morning plan" : {
 
     },
+    "Morning Time" : {
+
+    },
     "Most Written About" : {
+
+    },
+    "Motion & Fitness" : {
+
+    },
+    "Move throughout the day" : {
 
     },
     "My Diary" : {
@@ -4640,6 +4918,9 @@
 
     },
     "Never" : {
+
+    },
+    "Never lose your data with cloud sync" : {
 
     },
     "New" : {
@@ -4717,6 +4998,9 @@
     "No goals" : {
 
     },
+    "No goals yet" : {
+
+    },
     "No life goals yet" : {
 
     },
@@ -4742,6 +5026,9 @@
 
     },
     "No sessions yet" : {
+
+    },
+    "No strength levels" : {
 
     },
     "No tasks planned" : {
@@ -4802,12 +5089,6 @@
 
     },
     "On" : {
-
-    },
-    "One week free, then $18/week. Switch to yearly at any time." : {
-
-    },
-    "One week free, then $18/week. You can switch to yearly at any time." : {
 
     },
     "Open" : {
@@ -4879,7 +5160,19 @@
     "Personal Information" : {
 
     },
+    "Personalize how the app looks and feels" : {
+
+    },
     "Personalized insights" : {
+
+    },
+    "Personalized Insights" : {
+
+    },
+    "Pick a color that inspires you" : {
+
+    },
+    "Pick a few areas — we'll tailor suggestions to your life." : {
 
     },
     "Pick an avatar" : {
@@ -4990,7 +5283,13 @@
     "Privacy & Security" : {
 
     },
+    "Privacy mode" : {
+
+    },
     "Privacy policy" : {
+
+    },
+    "Privacy Policy" : {
 
     },
     "PRO" : {
@@ -5024,6 +5323,9 @@
 
     },
     "QR Code" : {
+
+    },
+    "Quick access to your daily overview" : {
 
     },
     "Quick Actions" : {
@@ -5089,6 +5391,9 @@
     "RACETRIAN" : {
 
     },
+    "RaceTrian brings planning, tracking, coaching, recovery, and wellbeing tools together in one place." : {
+
+    },
     "Rate App" : {
 
     },
@@ -5137,6 +5442,9 @@
     "Refresh Steps" : {
 
     },
+    "Region" : {
+
+    },
     "Reload Plans" : {
 
     },
@@ -5155,10 +5463,10 @@
     "Replace the saved schedule in this section?" : {
 
     },
-    "Report Bug" : {
+    "Require Face ID to open" : {
 
     },
-    "Require Face ID to open" : {
+    "Required before payment" : {
 
     },
     "Research ideas\nCreate the first draft\nReview and publish" : {
@@ -5176,6 +5484,9 @@
     "Reset today's tasks, workouts, water, and mood?" : {
 
     },
+    "Resting HR" : {
+
+    },
     "Restore" : {
 
     },
@@ -5185,10 +5496,19 @@
     "Retry message" : {
 
     },
+    "Review and accept the Terms of Use before continuing to payment." : {
+
+    },
+    "Review Privacy Policy" : {
+
+    },
     "Review Schedule" : {
 
     },
     "Review session duration and mark each workout complete." : {
+
+    },
+    "Review Terms of Use" : {
 
     },
     "Rewards" : {
@@ -5305,6 +5625,9 @@
     "See your progress at a glance" : {
 
     },
+    "Select your preferred language" : {
+
+    },
     "Send Coach Message" : {
 
     },
@@ -5329,13 +5652,22 @@
     "Sent" : {
 
     },
+    "Session guide" : {
+
+    },
     "Session name" : {
 
     },
     "Session progress" : {
 
     },
+    "Sessions" : {
+
+    },
     "Set a target date" : {
+
+    },
+    "Set and track goals every week" : {
 
     },
     "Set Goal" : {
@@ -5347,6 +5679,9 @@
     "Settings" : {
 
     },
+    "Seven-day wellness trend" : {
+
+    },
     "Share" : {
 
     },
@@ -5354,6 +5689,9 @@
 
     },
     "Share Activity" : {
+
+    },
+    "Share Diagnostics" : {
 
     },
     "Share Note" : {
@@ -5392,6 +5730,9 @@
     "Sign Out" : {
 
     },
+    "Sleep" : {
+
+    },
     "Sleep Quality" : {
 
     },
@@ -5413,10 +5754,16 @@
     "Sort projects" : {
 
     },
+    "Sound & haptics" : {
+
+    },
     "Speak the activity and its times, then review the text and dates before saving." : {
 
     },
     "Sports Tracking" : {
+
+    },
+    "Stable" : {
 
     },
     "Start" : {
@@ -5434,7 +5781,7 @@
     "Start Date" : {
 
     },
-    "Start Free Trial" : {
+    "Start each day with motivational quotes" : {
 
     },
     "Start New Route" : {
@@ -5489,6 +5836,75 @@
     "Stay on track" : {
 
     },
+    "Step 1" : {
+
+    },
+    "Step 2" : {
+
+    },
+    "Step 3" : {
+
+    },
+    "Step 4" : {
+
+    },
+    "Step 5" : {
+
+    },
+    "Step 6" : {
+
+    },
+    "Step 7" : {
+
+    },
+    "Step 8" : {
+
+    },
+    "Step 9" : {
+
+    },
+    "Step 10" : {
+
+    },
+    "Step 11" : {
+
+    },
+    "Step 12" : {
+
+    },
+    "Step 13" : {
+
+    },
+    "Step 14" : {
+
+    },
+    "Step 15" : {
+
+    },
+    "Step 16" : {
+
+    },
+    "Step 17" : {
+
+    },
+    "Step 18" : {
+
+    },
+    "Step 19" : {
+
+    },
+    "Step 20" : {
+
+    },
+    "Step 21" : {
+
+    },
+    "Step 22" : {
+
+    },
+    "Step 23" : {
+
+    },
     "Steps" : {
 
     },
@@ -5496,6 +5912,9 @@
 
     },
     "Steps Counter" : {
+
+    },
+    "steps today" : {
 
     },
     "Stop & Save" : {
@@ -5567,6 +5986,9 @@
     "Tagline" : {
 
     },
+    "Take regular breaks to stay fresh and productive" : {
+
+    },
     "Tap + or plan it with AI on iPhone." : {
 
     },
@@ -5591,7 +6013,7 @@
     "Tap a day to track your progress or remove a check-in. Goal check-ins also mark today." : {
 
     },
-    "Tap Add Session to log your workout." : {
+    "Tap Add Session to log your first workout." : {
 
     },
     "Tap to log your mood" : {
@@ -5630,10 +6052,10 @@
     "Terms" : {
 
     },
-    "Test Messages History" : {
+    "Terms of Use" : {
 
     },
-    "The app updates immediately and uses right-to-left layout for Arabic." : {
+    "Test Messages History" : {
 
     },
     "The problem is somewhere else" : {
@@ -5667,6 +6089,9 @@
 
     },
     "Time each session and tick off milestones." : {
+
+    },
+    "Time format" : {
 
     },
     "Time your goal sessions" : {
@@ -5726,6 +6151,12 @@
     "total" : {
 
     },
+    "Track daily habits and celebrate progress" : {
+
+    },
+    "Track your mood" : {
+
+    },
     "Track your swimming workouts and progress" : {
 
     },
@@ -5759,7 +6190,13 @@
     "Training Conditions" : {
 
     },
+    "Training Details" : {
+
+    },
     "Training Groups" : {
+
+    },
+    "Training load" : {
 
     },
     "Training Load" : {
@@ -5768,10 +6205,16 @@
     "Training Log" : {
 
     },
+    "Training minutes" : {
+
+    },
     "Training Progress" : {
 
     },
     "Training sessions" : {
+
+    },
+    "Training Tracking" : {
 
     },
     "Training Zones" : {
@@ -5807,7 +6250,10 @@
     "Understand how weather affects your performance" : {
 
     },
-    "Unit, e.g. km or sessions" : {
+    "Understand patterns and improve your wellbeing" : {
+
+    },
+    "Unit, e.g. km" : {
 
     },
     "Unlimited" : {
@@ -5876,6 +6322,9 @@
     "Vacation Plan" : {
 
     },
+    "Version" : {
+
+    },
     "Video Tutorials" : {
 
     },
@@ -5894,6 +6343,9 @@
     "Voice Schedule" : {
 
     },
+    "Watch training video" : {
+
+    },
     "Water" : {
 
     },
@@ -5901,6 +6353,15 @@
 
     },
     "We couldn’t load purchase options." : {
+
+    },
+    "We do not sell your personal information. We may share information with third-party service providers (like Stripe for billing or AWS for hosting) strictly for the purpose of operating our service." : {
+
+    },
+    "We implement reasonable security measures to protect your personal information from unauthorized access, alteration, or disclosure. However, no data transmission over the internet is completely secure, and we cannot guarantee absolute security." : {
+
+    },
+    "We'll structure your plan around your style." : {
 
     },
     "Weather" : {
@@ -5921,6 +6382,9 @@
     "Week Start" : {
 
     },
+    "Week starts on..." : {
+
+    },
     "Weekend agenda" : {
 
     },
@@ -5933,7 +6397,13 @@
     "Weekly Activity" : {
 
     },
+    "Weekly goals" : {
+
+    },
     "WEEKLY GOALS" : {
+
+    },
+    "Weekly Load" : {
 
     },
     "Weekly Plan" : {
@@ -5954,19 +6424,31 @@
     "Weekly training" : {
 
     },
+    "Weekly training load chart" : {
+
+    },
+    "Weekly training minutes chart" : {
+
+    },
     "Welcome Back" : {
 
     },
     "Welcome Back!" : {
 
     },
-    "Welcome to RaceTrian 👋" : {
-
-    },
     "Welcome to the full experience." : {
 
     },
+    "Wellness" : {
+
+    },
     "Wellness Score" : {
+
+    },
+    "What matters to you?" : {
+
+    },
+    "What should we call you?" : {
 
     },
     "What would you like to achieve?" : {
@@ -5982,6 +6464,18 @@
 
     },
     "What's on your mind?" : {
+
+    },
+    "When do you typically work?" : {
+
+    },
+    "When does your day begin and end?" : {
+
+    },
+    "When you use RaceTrian planner, we collect information you provide directly to us, such as when you create an account, enter goals, or communicate with us. This includes your name, email address, and the contents of your task lists and goals.\n\nWe also automatically collect certain information about your device and how you interact with our services, including IP address, browser type, and usage data to help us improve the experience." : {
+
+    },
+    "Work hours" : {
 
     },
     "Workout" : {
@@ -6026,6 +6520,12 @@
     "You have access to all features!" : {
 
     },
+    "You have the right to access, correct, or delete your personal data. You can manage your information from your Account Settings or by contacting our support team. Upon account deletion, your data will be permanently removed from our active servers within 30 days." : {
+
+    },
+    "You must review and accept the Terms of Use before entering RaceTrian." : {
+
+    },
     "You'll have" : {
 
     },
@@ -6041,7 +6541,16 @@
     "Your board is already empty and ready for new race goals." : {
 
     },
+    "Your daily rhythm" : {
+
+    },
+    "Your daily training and wellbeing companion" : {
+
+    },
     "Your daily training schedule and activities" : {
+
+    },
+    "Your Data" : {
 
     },
     "Your data is stored on your device and protected by iOS security." : {
@@ -6065,10 +6574,13 @@
     "Your focus (optional)" : {
 
     },
-    "Your goals" : {
+    "Your goal inputs are processed by our AI partners (such as OpenAI) to generate your tracks and sprints. We do not use your personal identifying information to train these models, and your data is transmitted securely via API. We recommend not putting highly sensitive personal data (like passwords or financial info) into your task titles." : {
 
     },
-    "Your levels" : {
+    "Your health at a glance" : {
+
+    },
+    "Your identity across RaceTrian" : {
 
     },
     "Your name" : {
@@ -6089,10 +6601,19 @@
     "Your Progress" : {
 
     },
+    "Your RaceTrian AI Coach" : {
+
+    },
+    "Your training records stay private unless you choose to share them." : {
+
+    },
     "Your vision board is ready" : {
 
     },
-    "العربية" : {
+    "Your wellness score is improving alongside more consistent sleep." : {
+
+    },
+    "Your workout history" : {
 
     }
   },

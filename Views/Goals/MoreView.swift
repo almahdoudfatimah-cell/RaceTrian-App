@@ -3,6 +3,7 @@ import SwiftUI
 struct MoreTabView: View {
     @ObservedObject private var auth = AuthManager.shared
     @Environment(\.colorScheme) private var scheme
+    @State private var healthKit = HealthKitManager.shared
     
     public var body: some View {
         NavigationStack {
@@ -13,6 +14,9 @@ struct MoreTabView: View {
                     VStack(spacing: 20) {
                         // Profile Section
                         profileCard
+
+                        // Main Tools
+                        MoreMainToolsSection()
                         
                         // Settings Section
                         settingsCard
@@ -82,6 +86,15 @@ struct MoreTabView: View {
         VStack(spacing: 0) {
             settingRow(icon: "bell.fill", title: "Notifications", color: Theme.primary)
             Divider().padding(.leading, 50)
+            settingRow(
+                icon: "heart.fill",
+                title: "Apple Health · \(healthKit.statusText)",
+                color: .red
+            ) {
+                Task { await healthKit.requestAuthorization() }
+            }
+            .disabled(healthKit.isRequestingAuthorization || !healthKit.isAvailable)
+            Divider().padding(.leading, 50)
             settingRow(icon: "lock.fill", title: "Privacy", color: Theme.secondary)
             Divider().padding(.leading, 50)
             settingRow(icon: "info.circle.fill", title: "About", color: Theme.accent)
@@ -90,10 +103,13 @@ struct MoreTabView: View {
         .shadow(color: .black.opacity(0.06), radius: 12, x: 0, y: 4)
     }
     
-    private func settingRow(icon: String, title: String, color: Color) -> some View {
-        Button {
-            // Handle settings navigation
-        } label: {
+    private func settingRow(
+        icon: String,
+        title: String,
+        color: Color,
+        action: @escaping () -> Void = {}
+    ) -> some View {
+        Button(action: action) {
             HStack(spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -138,6 +154,95 @@ struct MoreTabView: View {
         }
         .buttonStyle(PressScaleButtonStyle())
         .shadow(color: Color.red.opacity(0.3), radius: 12, x: 0, y: 4)
+    }
+}
+
+private struct MoreMainToolsSection: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            mainToolRow(
+                title: "Projects",
+                systemImage: "folder.badge.gearshape",
+                tint: .orange,
+                destination: ProjectsView()
+            )
+            divider
+            mainToolRow(
+                title: "Coach",
+                systemImage: "sparkles",
+                tint: .purple,
+                destination: CoachView()
+            )
+            divider
+            mainToolRow(
+                title: "Diary",
+                systemImage: "book.closed.fill",
+                tint: .brown,
+                destination: DiaryView()
+            )
+            divider
+            mainToolRow(
+                title: "Notes",
+                systemImage: "note.text",
+                tint: .yellow,
+                destination: NotesView()
+            )
+            divider
+            mainToolRow(
+                title: "Affirmations",
+                systemImage: "sparkles.rectangle.stack.fill",
+                tint: .pink,
+                destination: AffirmationsView()
+            )
+            divider
+            mainToolRow(
+                title: "Profile",
+                systemImage: "person.crop.circle.fill",
+                tint: .indigo,
+                destination: ProfileView()
+            )
+        }
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .shadow(color: .black.opacity(0.06), radius: 12, x: 0, y: 4)
+    }
+
+    private var divider: some View {
+        Divider().padding(.leading, 50)
+    }
+
+    private func mainToolRow<Destination: View>(
+        title: LocalizedStringKey,
+        systemImage: String,
+        tint: Color,
+        destination: Destination
+    ) -> some View {
+        NavigationLink {
+            destination
+        } label: {
+            HStack(spacing: 14) {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(tint.opacity(0.12))
+                    .frame(width: 36, height: 36)
+                    .overlay {
+                        Image(systemName: systemImage)
+                            .font(.system(size: Theme.fontSize(16), weight: .semibold))
+                            .foregroundStyle(tint)
+                    }
+
+                Text(title)
+                    .font(.system(.body, design: .rounded, weight: .medium))
+                    .foregroundStyle(Theme.textPrimary)
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: Theme.fontSize(14), weight: .semibold))
+                    .foregroundStyle(Theme.textTertiary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+        }
+        .buttonStyle(.plain)
     }
 }
 
