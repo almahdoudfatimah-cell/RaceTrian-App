@@ -63,6 +63,21 @@ struct CommunityPageView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     CommunityHero()
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Sample Community Content", systemImage: "info.circle")
+                            .font(.headline)
+
+                        Text("Profiles, posts, challenges and statistics are examples. Your preview notes are not published online.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(Color.secondary.opacity(0.08))
+                    )
                     CommunitySectionPicker(selection: $selectedSection)
 
                     switch selectedSection {
@@ -79,7 +94,7 @@ struct CommunityPageView: View {
                 .padding()
             }
             .background(Theme.pageBackground)
-            .navigationTitle("Community")
+            .navigationTitle("Community Preview")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -99,7 +114,7 @@ struct CommunityPageView: View {
                             time: "Now",
                             title: title,
                             body: body,
-                            tags: ["Shared"],
+                            tags: ["Local Preview"],
                             likes: 0,
                             isLiked: false
                         ),
@@ -355,7 +370,7 @@ private struct ShareNoteView: View {
                 TextField("What would you like to share?", text: $bodyText, axis: .vertical)
                     .lineLimit(5...10)
             }
-            .navigationTitle("Share Note")
+            .navigationTitle("Preview Note")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

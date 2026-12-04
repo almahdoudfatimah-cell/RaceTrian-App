@@ -10,6 +10,11 @@ final class CoachViewModel: ObservableObject {
     @Published private(set) var failedMessage: String?
 
     func send(text: String) async {
+        guard UserDefaults.standard.bool(forKey: "aiDataSharingConsent") else {
+            errorBanner = "AI data sharing is disabled. Open Alex AI Coach to grant permission."
+            return
+        }
+
         guard !isThinking, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         showWelcome = false
         errorBanner = nil

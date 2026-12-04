@@ -55,7 +55,7 @@ struct NewsView: View {
         NewsItem(
             icon: "icloud.and.arrow.up",
             title: "Backup & export",
-            body: "Export your data or back it up to iCloud so nothing important is ever lost.",
+            body: "Manage your personal records and privacy settings.",
             tag: "New"
         ),
         NewsItem(

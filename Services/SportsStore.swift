@@ -6,18 +6,21 @@ final class SportsStore: ObservableObject {
 
     @Published var activities: [SportActivity] = []
     private let key = "sports.activities.v1"
+    private var storageLoadFailed = false
 
     private init() { load() }
 
     // MARK: - CRUD
 
     func add(_ activity: SportActivity) {
+        guard !storageLoadFailed else { return }
         activities.insert(activity, at: 0)
         save()
         NotificationCenter.default.post(name: .watchSyncSourceDidChange, object: nil)
     }
 
     func update(_ activity: SportActivity) {
+        guard !storageLoadFailed else { return }
         guard let idx = activities.firstIndex(where: { $0.id == activity.id }) else { return }
         activities[idx] = activity
         save()
@@ -25,6 +28,7 @@ final class SportsStore: ObservableObject {
     }
 
     func delete(_ activity: SportActivity) {
+        guard !storageLoadFailed else { return }
         activities.removeAll { $0.id == activity.id }
         save()
         NotificationCenter.default.post(name: .watchSyncSourceDidChange, object: nil)
@@ -47,15 +51,71 @@ final class SportsStore: ObservableObject {
 
     // MARK: - Persistence
 
+    private func storageURL() throws -> URL {
+        var directory = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        ).appendingPathComponent("PrivateSportsStore", isDirectory: true)
+
+        try FileManager.default.createDirectory(
+            at: directory,
+            withIntermediateDirectories: true
+        )
+
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try directory.setResourceValues(values)
+
+        return directory.appendingPathComponent("sports.json")
+    }
+
     private func save() {
-        guard let data = try? JSONEncoder().encode(activities) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+        guard !storageLoadFailed else { return }
+
+        do {
+            var url = try storageURL()
+            let data = try JSONEncoder().encode(activities)
+
+            try data.write(
+                to: url,
+                options: [.atomic, .completeFileProtection]
+            )
+
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try url.setResourceValues(values)
+
+            UserDefaults.standard.removeObject(forKey: key)
+        } catch {
+            print("Unable to save private sports records.")
+        }
     }
 
     private func load() {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let decoded = try? JSONDecoder().decode([SportActivity].self, from: data) else { return }
-        activities = decoded
+        do {
+            let url = try storageURL()
+
+            if FileManager.default.fileExists(atPath: url.path) {
+                activities = try JSONDecoder().decode(
+                    [SportActivity].self,
+                    from: Data(contentsOf: url)
+                )
+                return
+            }
+
+            if let data = UserDefaults.standard.data(forKey: key) {
+                activities = try JSONDecoder().decode(
+                    [SportActivity].self,
+                    from: data
+                )
+                save()
+            }
+        } catch {
+            storageLoadFailed = true
+            print("Unable to load private sports records.")
+        }
     }
 }
 

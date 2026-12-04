@@ -52,6 +52,7 @@ enum MoodLevel: Int, CaseIterable, Codable {
 final class MoodStore: ObservableObject {
     static let shared = MoodStore()
     private let key = "mood.logs.v1"
+    private var storageLoadFailed = false
 
     @Published var logs: [MoodLog] = []
 
@@ -91,6 +92,7 @@ final class MoodStore: ObservableObject {
 
     // MARK: - Actions
     func log(mood: MoodLevel, note: String = "") {
+        guard !storageLoadFailed else { return }
         // Remove existing today entry if any
         logs.removeAll { Calendar.current.isDateInToday($0.date) }
         logs.insert(MoodLog(mood: mood, note: note), at: 0)
@@ -99,24 +101,80 @@ final class MoodStore: ObservableObject {
     }
 
     func delete(_ log: MoodLog) {
+        guard !storageLoadFailed else { return }
         logs.removeAll { $0.id == log.id }
         save()
     }
 
     // MARK: - Persistence
+    private func storageURL() throws -> URL {
+        var directory = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        ).appendingPathComponent("PrivateMood", isDirectory: true)
+
+        try FileManager.default.createDirectory(
+            at: directory,
+            withIntermediateDirectories: true
+        )
+
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try directory.setResourceValues(values)
+
+        return directory.appendingPathComponent("mood.json")
+    }
+
     private func save() {
-        if let data = try? JSONEncoder().encode(logs) {
-            UserDefaults.standard.set(data, forKey: key)
+        guard !storageLoadFailed else { return }
+
+        do {
+            var url = try storageURL()
+            let data = try JSONEncoder().encode(logs)
+
+            try data.write(
+                to: url,
+                options: [.atomic, .completeFileProtection]
+            )
+
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try url.setResourceValues(values)
+
+            UserDefaults.standard.removeObject(forKey: key)
+        } catch {
+            print("Unable to save private mood records.")
         }
     }
 
     private func load() {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let decoded = try? JSONDecoder().decode([MoodLog].self, from: data) else {
+        do {
+            let url = try storageURL()
+
+            if FileManager.default.fileExists(atPath: url.path) {
+                logs = try JSONDecoder().decode(
+                    [MoodLog].self,
+                    from: Data(contentsOf: url)
+                )
+                return
+            }
+
+            if let data = UserDefaults.standard.data(forKey: key) {
+                logs = try JSONDecoder().decode(
+                    [MoodLog].self,
+                    from: data
+                )
+                save()
+                return
+            }
+
             seedSampleData()
-            return
+        } catch {
+            storageLoadFailed = true
+            print("Unable to load private mood records.")
         }
-        logs = decoded
     }
 
     private func seedSampleData() {

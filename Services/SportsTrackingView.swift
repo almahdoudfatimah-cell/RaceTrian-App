@@ -394,6 +394,7 @@ final class SportsTrackingStore: ObservableObject {
     static let shared = SportsTrackingStore()
     
     @Published var activities: [SportActivity] = []
+    private var storageLoadFailed = false
     
     var weeklyActivities: Int {
         let calendar = Calendar.current
@@ -427,26 +428,92 @@ final class SportsTrackingStore: ObservableObject {
     }
     
     func add(_ activity: SportActivity) {
+        if storageLoadFailed {
+            load()
+        }
+        guard !storageLoadFailed else { return }
         activities.insert(activity, at: 0)
         save()
     }
     
+    private let legacyStorageKey = "sports_tracking_activities"
+
+    private func storageURL() throws -> URL {
+        let directory = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        ).appendingPathComponent("PrivateFitness", isDirectory: true)
+
+        try FileManager.default.createDirectory(
+            at: directory,
+            withIntermediateDirectories: true
+        )
+
+        var protectedDirectory = directory
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try protectedDirectory.setResourceValues(values)
+
+        return directory.appendingPathComponent("activities.json")
+    }
+
     private func save() {
-        if let data = try? JSONEncoder().encode(activities) {
-            UserDefaults.standard.set(data, forKey: "sports_tracking_activities")
+        guard !storageLoadFailed else { return }
+        do {
+            let data = try JSONEncoder().encode(activities)
+            var url = try storageURL()
+
+            try data.write(
+                to: url,
+                options: [.atomic, .completeFileProtection]
+            )
+
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try url.setResourceValues(values)
+
+            UserDefaults.standard.removeObject(
+                forKey: legacyStorageKey
+            )
+        } catch {
+            print("Unable to save protected fitness records.")
         }
     }
-    
+
     private func load() {
-        guard let data = UserDefaults.standard.data(forKey: "sports_tracking_activities"),
-              let decoded = try? JSONDecoder().decode([SportActivity].self, from: data) else {
-            // If no saved data, load sample data
+        storageLoadFailed = false
+        do {
+            let url = try storageURL()
+
+            if FileManager.default.fileExists(atPath: url.path) {
+                let data = try Data(contentsOf: url)
+                activities = try JSONDecoder().decode(
+                    [SportActivity].self,
+                    from: data
+                )
+                return
+            }
+
+            if let data = UserDefaults.standard.data(
+                forKey: legacyStorageKey
+            ) {
+                activities = try JSONDecoder().decode(
+                    [SportActivity].self,
+                    from: data
+                )
+                save()
+                return
+            }
+
             loadSampleData()
-            return
+        } catch {
+            storageLoadFailed = true
+            print("Unable to load protected fitness records.")
         }
-        activities = decoded
     }
-    
+
     private func loadSampleData() {
         activities = [
             SportActivity(

@@ -2,6 +2,7 @@ import Foundation
 import Security
 
 enum CoachError: Error, LocalizedError {
+    case consentRequired
     case notConfigured
     case networkError
     case invalidResponse
@@ -11,6 +12,7 @@ enum CoachError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
+        case .consentRequired: return "Please allow AI data sharing before using the AI Coach."
         case .notConfigured: return "Live AI is not connected yet. Please finish the server setup."
         case .networkError: return "Could not connect. Check your internet connection and try again."
         case .invalidResponse: return "The coach returned an incomplete reply. Please try again."
@@ -41,6 +43,10 @@ actor CoachService {
     }
 
     func sendMessages(_ messages: [[String: String]]) async throws -> String {
+        guard UserDefaults.standard.bool(forKey: "aiDataSharingConsent") else {
+            throw CoachError.consentRequired
+        }
+
         guard let projectURL, projectURL.scheme == "https", !publicKey.isEmpty else {
             throw CoachError.notConfigured
         }

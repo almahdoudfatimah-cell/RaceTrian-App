@@ -6,6 +6,8 @@ struct SettingsView: View {
     @State private var showSignOutConfirm = false
     @State private var showPaywall = false
     @State private var showTutorial = false
+    @AppStorage("aiDataSharingConsent")
+    private var aiDataSharingConsent = false
 
     var body: some View {
         NavigationStack {
@@ -22,6 +24,7 @@ struct SettingsView: View {
                 securitySection
                 accessibilitySection
                 dataSection
+                aiPrivacySection
                 appSection
                 integrationsSection
                 helpSection
@@ -45,6 +48,25 @@ struct SettingsView: View {
                 SplashView()
             }
         }.appPageTheme()
+    }
+
+    private var aiPrivacySection: some View {
+        Section("Privacy & Data Sharing") {
+            Label(
+                aiDataSharingConsent ? "AI Data Sharing: Allowed" : "AI Data Sharing: Disabled",
+                systemImage: "lock.shield"
+            )
+
+            if aiDataSharingConsent {
+                Button("Withdraw AI Permission", role: .destructive) {
+                    aiDataSharingConsent = false
+                }
+            }
+
+            Text("AI Coach sends chat messages and conversation history to external AI services. You can withdraw permission here at any time. To grant permission again, open the AI Coach.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
     }
 
     private var featuresSection: some View {
@@ -385,7 +407,7 @@ struct SettingsView: View {
                 Label("Export data", systemImage: "square.and.arrow.up")
             }
             NavigationLink {
-                PlaceholderView(title: "Backup & sync", subtitle: "Back up and sync your data to iCloud.", icon: "icloud.and.arrow.up")
+                PlaceholderView(title: "Backup & sync", subtitle: "Cloud backup is not currently available.", icon: "icloud.and.arrow.up")
             } label: {
                 Label("Backup & sync", systemImage: "icloud.and.arrow.up")
             }

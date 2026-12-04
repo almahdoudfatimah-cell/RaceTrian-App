@@ -6,6 +6,9 @@ struct CoachView: View {
     @ObservedObject private var profile = ProfileStore.shared
     @State private var inputText = ""
     @State private var showPaywall = false
+    @State private var showAIConsent = false
+    @AppStorage("aiDataSharingConsent")
+    private var aiDataSharingConsent = false
     @Environment(\.colorScheme) private var scheme
     @FocusState private var inputFocused: Bool
 
@@ -57,6 +60,16 @@ struct CoachView: View {
                         }
                     }
                 }
+            }
+            .alert("AI Data Sharing", isPresented: $showAIConsent) {
+                Button("Allow") {
+                    aiDataSharingConsent = true
+                }
+                Button("Don't Allow", role: .cancel) {
+                    aiDataSharingConsent = false
+                }
+            } message: {
+                Text("RaceTrian sends your chat messages, conversation history, date and time zone to Supabase for AI coaching using OpenAI. Please avoid sharing sensitive personal or medical information. Allow this data sharing to use the AI Coach.")
             }
             .sheet(isPresented: $showPaywall) {
                 PaywallView()
@@ -298,6 +311,11 @@ struct CoachView: View {
     private func sendMessage() async {
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+
+        guard aiDataSharingConsent else {
+            showAIConsent = true
+            return
+        }
 
         // Consume a free message slot (gate removed, always allow)
         premium.consumeCoachMessage()

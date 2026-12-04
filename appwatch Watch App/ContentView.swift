@@ -41,6 +41,102 @@ final class WatchAppStore {
 
     private let defaults: UserDefaults
     private var isRestoring = true
+    private var wellnessLoadFailed = false
+
+    private struct PrivateWellness: Codable {
+        let sessions: [WorkoutSession]
+        let waterGlasses: Int
+        let dailyGoalMinutes: Int
+        let mood: String?
+    }
+
+    private func wellnessURL() throws -> URL {
+        var directory = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        ).appendingPathComponent("PrivateWellness", isDirectory: true)
+
+        try FileManager.default.createDirectory(
+            at: directory,
+            withIntermediateDirectories: true
+        )
+
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try directory.setResourceValues(values)
+
+        return directory.appendingPathComponent("wellness.json")
+    }
+
+    private func savePrivateWellness() {
+        guard !wellnessLoadFailed else { return }
+
+        do {
+            var url = try wellnessURL()
+            let record = PrivateWellness(
+                sessions: sessions,
+                waterGlasses: waterGlasses,
+                dailyGoalMinutes: dailyGoalMinutes,
+                mood: mood?.rawValue
+            )
+
+            let data = try JSONEncoder().encode(record)
+            try data.write(to: url, options: .atomic)
+
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try url.setResourceValues(values)
+
+            for key in ["watch.sessions", "watch.water",
+                        "watch.goal", "watch.mood"] {
+                defaults.removeObject(forKey: key)
+            }
+        } catch {
+            print("Unable to save private wellness records.")
+        }
+    }
+
+    private func restorePrivateWellness() {
+        do {
+            let url = try wellnessURL()
+
+            if FileManager.default.fileExists(atPath: url.path) {
+                let record = try JSONDecoder().decode(
+                    PrivateWellness.self,
+                    from: Data(contentsOf: url)
+                )
+
+                sessions = record.sessions
+                waterGlasses = record.waterGlasses
+                dailyGoalMinutes = record.dailyGoalMinutes
+                mood = record.mood.flatMap {
+                    WatchMood(rawValue: $0)
+                }
+                return
+            }
+
+            if let data = defaults.data(forKey: "watch.sessions") {
+                sessions = try JSONDecoder().decode(
+                    [WorkoutSession].self, from: data
+                )
+            }
+
+            waterGlasses = defaults.integer(forKey: "watch.water")
+            dailyGoalMinutes = defaults.object(forKey: "watch.goal") == nil
+                ? 30 : defaults.integer(forKey: "watch.goal")
+
+            if let value = defaults.string(forKey: "watch.mood") {
+                mood = WatchMood(rawValue: value)
+            }
+
+            savePrivateWellness()
+        } catch {
+            wellnessLoadFailed = true
+            print("Unable to restore private wellness records.")
+        }
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -328,15 +424,7 @@ final class WatchAppStore {
            let value = try? decoder.decode([WatchTask].self, from: data) {
             tasks = value
         }
-        if let data = defaults.data(forKey: "watch.sessions"),
-           let value = try? decoder.decode([WorkoutSession].self, from: data) {
-            sessions = value
-        }
-        waterGlasses = defaults.integer(forKey: "watch.water")
-        dailyGoalMinutes = defaults.object(forKey: "watch.goal") == nil ? 30 : defaults.integer(forKey: "watch.goal")
-        if let moodValue = defaults.string(forKey: "watch.mood") {
-            mood = WatchMood(rawValue: moodValue)
-        }
+        restorePrivateWellness()
         if let data = defaults.data(forKey: "watch.boards"),
            let value = try? decoder.decode([String: [SyncedBoardActivity]].self, from: data) {
             boards = value
@@ -353,10 +441,7 @@ final class WatchAppStore {
         guard !isRestoring else { return }
         let encoder = JSONEncoder()
         defaults.set(try? encoder.encode(tasks), forKey: "watch.tasks")
-        defaults.set(try? encoder.encode(sessions), forKey: "watch.sessions")
-        defaults.set(waterGlasses, forKey: "watch.water")
-        defaults.set(dailyGoalMinutes, forKey: "watch.goal")
-        defaults.set(mood?.rawValue, forKey: "watch.mood")
+        savePrivateWellness()
         defaults.set(try? encoder.encode(boards), forKey: "watch.boards")
         defaults.set(try? encoder.encode(lifeGoals), forKey: "watch.lifeGoals")
         defaults.set(hapticsEnabled, forKey: "watch.haptics")

@@ -531,7 +531,7 @@ private struct WatchPrivacyPolicyView: View {
                 )
                 WatchPrivacyPolicySection(
                     title: "2. How We Use AI",
-                    content: "Your goal inputs are processed by our AI partners (such as OpenAI) to generate your tracks and sprints. We do not use your personal identifying information to train these models, and your data is transmitted securely via API. We recommend not putting highly sensitive personal data (like passwords or financial info) into your task titles."
+                    content: "When you allow AI data sharing and use the AI Coach, your chat messages, conversation history, date and time zone are transmitted to Supabase and OpenAI to generate personalized schedules. You can withdraw AI permission in Settings. Avoid including sensitive medical, financial or identifying information in AI messages."
                 )
                 WatchPrivacyPolicySection(
                     title: "3. Data Security",
@@ -539,7 +539,7 @@ private struct WatchPrivacyPolicyView: View {
                 )
                 WatchPrivacyPolicySection(
                     title: "4. Sharing of Information",
-                    content: "We do not sell your personal information. We may share information with third-party service providers (like Stripe for billing or AWS for hosting) strictly for the purpose of operating our service."
+                    content: "RaceTrian uses Apple for App Store purchases, RevenueCat for subscription management, Supabase for backend services and OpenAI for AI-generated schedules. These services process information according to their applicable privacy policies."
                 )
                 WatchPrivacyPolicySection(
                     title: "5. Your Rights",

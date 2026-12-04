@@ -998,7 +998,7 @@ struct BackupStep: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Enable automatic backups")
                             .font(.system(.headline, design: .rounded, weight: .semibold))
-                        Text("Sync your data securely to iCloud")
+                        Text("Keep your wellness records on your device")
                             .font(.system(.caption, design: .rounded))
                             .foregroundStyle(.secondary)
                     }
@@ -1593,7 +1593,7 @@ struct DataSharingStep: View {
                         Image(systemName: "lock.shield.fill")
                             .font(.system(size: Theme.fontSize(14)))
                             .foregroundStyle(Theme.accent)
-                        Text("Your personal data is never shared")
+                        Text("AI features send chat messages to external services")
                             .font(.system(.caption2, design: .rounded))
                             .foregroundStyle(.secondary)
                     }
@@ -1601,7 +1601,7 @@ struct DataSharingStep: View {
                         Image(systemName: "eye.slash.fill")
                             .font(.system(size: Theme.fontSize(14)))
                             .foregroundStyle(Theme.accent)
-                        Text("All analytics are completely anonymous")
+                        Text("Review our Privacy Policy for data handling details")
                             .font(.system(.caption2, design: .rounded))
                             .foregroundStyle(.secondary)
                     }
