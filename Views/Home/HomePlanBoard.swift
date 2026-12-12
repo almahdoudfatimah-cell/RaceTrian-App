@@ -75,7 +75,7 @@ private enum HomePlanDestination: String, CaseIterable, Identifiable {
     var chatbotPrompt: String {
         switch self {
         case .weekly:
-            String(localized: "Help me create a realistic weekly plan. Ask about my priorities, available time, training, rest, and important deadlines, then build a seven-day schedule.")
+            String(localized: "Help me create a realistic plan. Ask about my priorities, available time, training, rest, and important deadlines, then build a schedule for the selected dates.")
         case .monthly:
             String(localized: "Help me create a monthly plan. Ask about my main goals, milestones, habits, training schedule, and recovery days, then organize them week by week.")
         case .weekend:
@@ -96,10 +96,11 @@ private enum HomePlanDestination: String, CaseIterable, Identifiable {
 
 struct HomePlanBoard: View {
     private let destinations = HomePlanDestination.allCases
-    private let columns = [
-        GridItem(.flexible(), spacing: 12),
-        GridItem(.flexible(), spacing: 12)
-    ]
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    private var columns: [GridItem] {
+        [GridItem(.adaptive(minimum: horizontalSizeClass == .regular ? 200 : 140), spacing: 12)]
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -144,12 +145,25 @@ struct HomePlanBoard: View {
     
     @ViewBuilder
     private func planDestination(_ destination: HomePlanDestination) -> some View {
-        LocalScheduleView(
-            title: destination.title,
-            storageKey: "localSchedule.\(destination.rawValue)",
-            category: destination.rawValue,
-            color: destination.color
-        )
+        if [.weekly, .monthly, .weekend, .vacation, .travel, .training, .achievement].contains(destination) {
+            PlanChatbotView(
+                title: destination.title,
+                starterPrompt: destination.chatbotPrompt,
+                icon: destination.icon,
+                color: destination.color,
+                showsTimer: destination == .achievement,
+                category: destination.rawValue
+            )
+        } else if destination == .raceVision {
+            RaceVisionMonthlyBoard()
+        } else {
+            LocalScheduleView(
+                title: destination.title,
+                storageKey: "localSchedule.\(destination.rawValue)",
+                category: destination.rawValue,
+                color: destination.color
+            )
+        }
     }
 }
 
@@ -349,12 +363,13 @@ private struct HomePlanButton: View {
             Text(title)
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.primary)
+                .lineLimit(2, reservesSpace: true)
             
             Text(subtitle)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.leading)
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
         }
         .frame(maxWidth: .infinity, minHeight: 126, alignment: .topLeading)
         .padding(14)
@@ -372,13 +387,23 @@ private struct PlanChatbotView: View {
     let icon: String
     let color: Color
     let showsTimer: Bool
+    let category: String
     
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var viewModel = CoachViewModel()
-    @ObservedObject private var premium = PremiumStore.shared
     @State private var inputText = ""
-    @State private var scheduleStart = Calendar.current.startOfDay(for: Date()).addingTimeInterval(9 * 3600)
-    @State private var scheduleFinish = Calendar.current.startOfDay(for: Date()).addingTimeInterval(17 * 3600)
+    @State private var scheduleFocus = ""
+    @State private var scheduleStart = Date()
+    @State private var scheduleLength: ScheduleLength = .week
+
+    private enum ScheduleLength: String, CaseIterable, Identifiable {
+        case day, week
+        var id: String { rawValue }
+    }
     @State private var showingScheduleSheet = false
+    @State private var showingCalendar = false
+    @State private var showingAddTask = false
+    @State private var scheduleSaveError = false
     @FocusState private var inputFocused: Bool
     
     var body: some View {
@@ -394,8 +419,9 @@ private struct PlanChatbotView: View {
                 }
                 
                 ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(spacing: 12) {
+                    GeometryReader { geometry in
+                        ScrollView {
+                            VStack(spacing: 12) {
                             scheduleTimeControls
                             ForEach(viewModel.messages) { message in
                                 MessageBubble(message: message)
@@ -415,8 +441,63 @@ private struct PlanChatbotView: View {
                                 .glassCard(cornerRadius: 16, tint: color)
                                 .id("thinking")
                             }
+                            if let error = viewModel.errorBanner {
+                                ErrorBanner(message: error) { viewModel.errorBanner = nil }
+                                Button("Retry message") {
+                                    Task { await viewModel.retry() }
+                                }
+                                .disabled(viewModel.isThinking)
+                            }
+
+                            if latestAssistantPlan != nil && !viewModel.isThinking {
+                                Button {
+                                    showingScheduleSheet = true
+                                } label: {
+                                    Label("Add This Plan to Schedule", systemImage: "calendar.badge.plus")
+                                        .font(.system(size: Theme.fontSize(15), weight: .bold, design: .rounded))
+                                        .foregroundStyle(.white)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 12)
+                                        .background(color.gradient, in: RoundedRectangle(cornerRadius: 16))
+                                }
+                                .buttonStyle(.plain)
+                                .padding(.horizontal)
+                                .padding(.top, 8)
+                            }
+
+                            HStack(spacing: 10) {
+                                TextField("Describe your schedule priority…", text: $inputText, axis: .vertical)
+                                    .lineLimit(1...4)
+                                    .focused($inputFocused)
+                                    .font(.body)
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 14)
+                                    .frame(minHeight: 52, alignment: .leading)
+                                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 18)
+                                            .strokeBorder(color.opacity(0.25))
+                                    }
+                                    .foregroundStyle(.primary)
+
+                                Button {
+                                    sendInput()
+                                } label: {
+                                    Image(systemName: "arrow.up")
+                                        .font(.headline.bold())
+                                        .foregroundStyle(.white)
+                                        .frame(width: 44, height: 44)
+                                        .background(color.gradient, in: Circle())
+                                }
+                                .disabled(inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isThinking)
+                                .accessibilityLabel("Send message")
+                            }
+                            .frame(maxWidth: .infinity)
                         }
-                        .padding()
+                        .padding(.horizontal, 24)
+                            .padding(.vertical, 20)
+                            .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: .center)
+                        }
                     }
                     .onChange(of: viewModel.messages.count) { _, _ in
                         scrollToBottom(proxy)
@@ -426,62 +507,40 @@ private struct PlanChatbotView: View {
                     }
                 }
 
-                if let error = viewModel.errorBanner {
-                    ErrorBanner(message: error) { viewModel.errorBanner = nil }
-                    Button("Retry message") {
-                        Task { await viewModel.retry() }
-                    }
-                    .disabled(viewModel.isThinking)
-                }
 
-                if latestAssistantPlan != nil && !viewModel.isThinking {
-                    Button {
-                        showingScheduleSheet = true
-                    } label: {
-                        Label("Add This Plan to Schedule", systemImage: "calendar.badge.plus")
-                            .font(.system(size: Theme.fontSize(15), weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(color.gradient, in: RoundedRectangle(cornerRadius: 16))
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.horizontal)
-                    .padding(.top, 8)
-                }
-                
-                HStack(spacing: 10) {
-                    TextField("Message your planning chatbot…", text: $inputText, axis: .vertical)
-                        .lineLimit(1...4)
-                        .focused($inputFocused)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 11)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
-                        .foregroundStyle(.primary)
-                    
-                    Button {
-                        Task { await sendInput() }
-                    } label: {
-                        Image(systemName: "arrow.up")
-                            .font(.headline.bold())
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .background(color.gradient, in: Circle())
-                    }
-                    .disabled(inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isThinking || scheduleFinish <= scheduleStart)
-                    .accessibilityLabel("Send message")
-                }
-                .padding()
-                .background(.ultraThinMaterial)
             }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Calendar", systemImage: "calendar") { showingCalendar = true }
+            }
+        }
+        .sheet(isPresented: $showingCalendar) {
+            PlanView()
+        }
+        .sheet(isPresented: $showingAddTask) {
+            AddTaskSheet(
+                tasks: Binding(
+                    get: { WeekTaskStore.shared.tasks(for: scheduleStart) },
+                    set: { WeekTaskStore.shared.saveTasks($0, for: scheduleStart) }
+                ),
+                date: scheduleStart
+            )
+            .presentationDetents([.large])
+        }
+        .alert("Schedule could not be saved", isPresented: $scheduleSaveError) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Please try creating your schedule again.")
+        }
         .sheet(isPresented: $showingScheduleSheet) {
             if let plan = latestAssistantPlan {
                 AIPlanScheduleSheet(
                     planTitle: String(localized: title),
-                    planText: plan
+                    planText: plan,
+                    startDate: scheduleStart
                 )
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
@@ -491,57 +550,163 @@ private struct PlanChatbotView: View {
     }
     
     private var scheduleTimeControls: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Schedule times")
-                .font(.headline)
-            DatePicker("Start time", selection: $scheduleStart, displayedComponents: [.date, .hourAndMinute])
-            DatePicker("Finish time", selection: $scheduleFinish, displayedComponents: [.date, .hourAndMinute])
-            if scheduleFinish <= scheduleStart {
-                Text("Choose a finish time after the start time.")
-                    .font(.caption)
-                    .foregroundStyle(.red)
+        VStack(alignment: .center, spacing: 12) {
+            VStack(spacing: 8) {
+                Text("Plan your schedule")
+                    .font(.headline)
+                NavigationLink("Saved activities") {
+                    LocalScheduleView(
+                        title: title,
+                        storageKey: "localSchedule.\(category)",
+                        category: category,
+                        color: color
+                    )
+                }
+                .font(.subheadline)
             }
-            Button(viewModel.messages.isEmpty ? "Create schedule" : "Update schedule") {
-                Task { await sendPlanMessage("Create the complete schedule for my selected time range.") }
+            scheduleOptions
+                .frame(maxWidth: 500)
+            scheduleCalendar
+                .frame(maxWidth: 500)
+            Text(scheduleLength == .week ? "Your plan covers seven days from this date." : "Your plan covers the selected day.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { scheduleActionButtons }
+                VStack(spacing: 12) { scheduleActionButtons }
             }
-            .buttonStyle(.borderedProminent)
             .tint(color)
-            .disabled(viewModel.isThinking || scheduleFinish <= scheduleStart)
         }
+        .frame(maxWidth: .infinity)
         .disabled(viewModel.isThinking)
         .padding()
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
+    private var scheduleCalendar: some View {
+        DatePicker("Start date", selection: $scheduleStart, displayedComponents: .date)
+            .datePickerStyle(.graphical)
+            .tint(color)
+            .scaleEffect(horizontalSizeClass == .regular ? 1.2 : 1)
+            .padding(.vertical, horizontalSizeClass == .regular ? 36 : 0)
+    }
+
+    private var scheduleOptions: some View {
+        HStack(spacing: 4) {
+            scheduleLengthButton("Day", value: .day)
+            scheduleLengthButton("Week", value: .week)
+        }
+        .padding(4)
+        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Schedule length")
+    }
+
+    private func scheduleLengthButton(_ title: LocalizedStringKey, value: ScheduleLength) -> some View {
+        Button {
+            scheduleLength = value
+        } label: {
+            Text(title)
+                .font(.body.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background {
+                    if scheduleLength == value {
+                        RoundedRectangle(cornerRadius: 9).fill(color)
+                    }
+                }
+                .foregroundStyle(scheduleLength == value ? Color.white : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(scheduleLength == value ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var scheduleActionButtons: some View {
+        Button {
+            let message = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !message.isEmpty {
+                scheduleFocus = message
+                inputText = ""
+                inputFocused = false
+            }
+            createSchedule()
+        } label: {
+            Label("Create schedule", systemImage: "calendar.badge.plus")
+                .frame(maxWidth: .infinity, minHeight: 36)
+        }
+        .buttonStyle(.borderedProminent)
+        .disabled(viewModel.isThinking)
+
+        Button {
+            showingAddTask = true
+        } label: {
+            Label("Add task", systemImage: "plus")
+                .frame(maxWidth: .infinity, minHeight: 36)
+        }
+        .buttonStyle(.bordered)
+    }
+
     private var latestAssistantPlan: String? {
         viewModel.messages.last(where: {
-            $0.role == .assistant && $0.content.contains("|") && $0.content.contains(":")
+            $0.role == .assistant && $0.content.contains("|")
         })?.content
     }
 
-    private func sendPlanMessage(_ message: String) async {
-        guard scheduleFinish > scheduleStart, !viewModel.isThinking else { return }
-        let context = viewModel.messages.isEmpty ? starterPrompt + "\n" : ""
-        let request = """
-        \(context)\(message)
-        Schedule start: \(scheduleStart.formatted(.iso8601)).
-        Schedule finish: \(scheduleFinish.formatted(.iso8601)).
-        Time zone: \(TimeZone.current.identifier).
-        Fit the entire schedule within these boundaries, with no overlapping activities.
-        Return only a Time | Activity table. Give full activity descriptions, no short summary or introduction.
-        """
-        premium.consumeCoachMessage()
-        await viewModel.send(text: request)
+    private func createSchedule() {
+        let calendar = Calendar.current
+        let firstDay = calendar.startOfDay(for: scheduleStart)
+        let dayCount = scheduleLength == .week ? 7 : 1
+        var activities: [LocalScheduleActivity] = []
+        for offset in 0..<dayCount {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: firstDay),
+                  let start = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day),
+                  let finish = calendar.date(bySettingHour: 17, minute: 0, second: 0, of: day) else { continue }
+            activities += OfflineScheduleGenerator.activities(category: category, focus: scheduleFocus, start: start, finish: finish)
+        }
+        guard !activities.isEmpty else { return }
+
+        let key = "localSchedule.\(category)"
+        do {
+            let existingData = UserDefaults.standard.data(forKey: key)
+            let existing: [LocalScheduleActivity]
+            if let existingData, !existingData.isEmpty {
+                existing = try JSONDecoder().decode([LocalScheduleActivity].self, from: existingData)
+            } else {
+                existing = []
+            }
+            let data = try JSONEncoder().encode((existing + activities).sorted { $0.start < $1.start })
+            UserDefaults.standard.set(data, forKey: key)
+            UserDefaults.standard.set(category, forKey: "homeScheduleCategory")
+            NotificationCenter.default.post(name: .watchSyncSourceDidChange, object: nil)
+        } catch {
+            scheduleSaveError = true
+            return
+        }
+
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        let rows = activities.map { item in
+            let description = item.activity.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "|", with: " ")
+            return "| \(formatter.string(from: item.start)) | \(item.start.formatted(date: .omitted, time: .shortened))–\(item.finish.formatted(date: .omitted, time: .shortened)): \(description) |"
+        }.joined(separator: "\n")
+        let schedule = String(localized: "Here is a simple 9 AM–5 PM schedule. You can edit activities and times in Saved activities.") + "\n| Date | Activity |\n| --- | --- |\n" + rows
+        viewModel.addBuiltInSchedule(request: scheduleFocus.isEmpty ? String(localized: "Create my schedule for the selected dates.") : scheduleFocus, schedule: schedule)
     }
 
-    private func sendInput() async {
+    private func sendInput() {
         let message = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty else { return }
+        scheduleFocus = message
         inputText = ""
         inputFocused = false
-        await sendPlanMessage(message)
+        createSchedule()
     }
-    
+
     private func scrollToBottom(_ proxy: ScrollViewProxy) {
         withAnimation(.easeOut(duration: 0.25)) {
             if viewModel.isThinking {
@@ -556,6 +721,7 @@ private struct PlanChatbotView: View {
 private struct AIPlanScheduleItem: Identifiable {
     let id = UUID()
     var title: String
+    var date: Date
     var isIncluded = true
 }
 
@@ -564,13 +730,12 @@ private struct AIPlanScheduleSheet: View {
     let planText: String
 
     @Environment(\.dismiss) private var dismiss
-    @State private var startDate = Date()
     @State private var items: [AIPlanScheduleItem]
 
-    init(planTitle: String, planText: String) {
+    init(planTitle: String, planText: String, startDate: Date) {
         self.planTitle = planTitle
         self.planText = planText
-        _items = State(initialValue: Self.extractScheduleItems(from: planText))
+        _items = State(initialValue: Self.extractScheduleItems(from: planText, startDate: startDate))
     }
 
     private var selectedCount: Int {
@@ -584,19 +749,6 @@ private struct AIPlanScheduleSheet: View {
 
                 List {
                     Section {
-                        DatePicker(
-                            "Schedule begins",
-                            selection: $startDate,
-                            in: Calendar.current.startOfDay(for: Date())...,
-                            displayedComponents: .date
-                        )
-                    } header: {
-                        Text("Start Date")
-                    } footer: {
-                        Text("Each selected plan item will be scheduled on the next day.")
-                    }
-
-                    Section {
                         if items.isEmpty {
                             ContentUnavailableView(
                                 "No schedule items found",
@@ -605,24 +757,20 @@ private struct AIPlanScheduleSheet: View {
                             )
                         } else {
                             ForEach($items) { $item in
-                                Toggle(isOn: $item.isIncluded) {
-                                    VStack(alignment: .leading, spacing: 3) {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Toggle(isOn: $item.isIncluded) {
                                         Text(item.title)
-                                            .font(.system(size: Theme.fontSize(15), weight: .semibold, design: .rounded))
-                                            .foregroundStyle(.primary)
-                                        if let index = items.firstIndex(where: { $0.id == item.id }) {
-                                            Text(scheduledDate(for: index), format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
+                                            .font(.subheadline.weight(.semibold))
                                     }
+                                    .tint(Theme.primary)
+                                    DatePicker("Date", selection: $item.date, displayedComponents: .date)
+                                        .disabled(!item.isIncluded)
                                 }
-                                .tint(Theme.primary)
                             }
                         }
                     } header: {
                         HStack {
-                            Text("Review Schedule")
+                            Text("Review each date before adding")
                             Spacer()
                             Text("\(selectedCount) selected")
                         }
@@ -657,16 +805,9 @@ private struct AIPlanScheduleSheet: View {
         .appPageTheme()
     }
 
-    private func scheduledDate(for index: Int) -> Date {
-        Calendar.current.date(byAdding: .day, value: index, to: startDate) ?? startDate
-    }
-
     private func addToSchedule() {
-        var scheduledOffset = 0
         for item in items where item.isIncluded {
-            let date = Calendar.current.date(byAdding: .day, value: scheduledOffset, to: startDate) ?? startDate
-            WeekTaskStore.shared.addTask(title: item.title, on: date)
-            scheduledOffset += 1
+            WeekTaskStore.shared.addTask(title: item.title, on: item.date)
         }
 
         dismiss()
@@ -675,14 +816,26 @@ private struct AIPlanScheduleSheet: View {
         }
     }
 
-    private static func extractScheduleItems(from text: String) -> [AIPlanScheduleItem] {
+    private static func extractScheduleItems(from text: String, startDate: Date) -> [AIPlanScheduleItem] {
         // Only activity rows belong in the schedule, not table headings or demo notices.
         let tableItems = text.components(separatedBy: .newlines).compactMap { line -> AIPlanScheduleItem? in
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard trimmed.hasPrefix("|"), trimmed.hasSuffix("|") else { return nil }
             let cells = trimmed.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-            guard cells.count == 2, cells[0].contains(":") else { return nil }
-            return AIPlanScheduleItem(title: "\(cells[0]) — \(cells[1])")
+            guard cells.count == 2,
+                  !cells[0].lowercased().contains("date"),
+                  !cells[0].allSatisfy({ $0 == "-" || $0 == ":" || $0.isWhitespace }),
+                  !cells[1].isEmpty else { return nil }
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.calendar = Calendar.current
+            formatter.timeZone = .current
+            formatter.dateFormat = "yyyy-MM-dd"
+            formatter.isLenient = false
+            if let date = formatter.date(from: cells[0]) {
+                return AIPlanScheduleItem(title: cells[1], date: date)
+            }
+            return AIPlanScheduleItem(title: "\(cells[0]) — \(cells[1])", date: startDate)
         }
         if !tableItems.isEmpty { return tableItems }
 
@@ -707,10 +860,7 @@ private struct AIPlanScheduleSheet: View {
         }
 
         let scheduleItems = Array(unique.prefix(14))
-        if scheduleItems.isEmpty {
-            return [AIPlanScheduleItem(title: "Review and begin the AI plan")]
-        }
-        return scheduleItems.map { AIPlanScheduleItem(title: $0) }
+        return scheduleItems.map { AIPlanScheduleItem(title: $0, date: startDate) }
     }
 }
 
@@ -731,7 +881,7 @@ private struct PlanChatHeader: View {
                 Text(title)
                     .font(.headline)
                     .foregroundStyle(.primary)
-                Text("AI planning chatbot")
+                Text("Simple schedule planner")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -1181,6 +1331,88 @@ private struct RaceVisionGoalCard: View {
         )
         .rotationEffect(.degrees(goal.isComplete ? 0 : -1))
         .shadow(color: Theme.rose.opacity(0.18), radius: 8, y: 5)
+    }
+}
+
+private struct RaceVisionMonthlyBoard: View {
+    @AppStorage("raceVision.monthlyGoals") private var savedGoals = Data()
+    @State private var year = Calendar.current.component(.year, from: Date())
+
+    private var goals: [String: String] {
+        (try? JSONDecoder().decode([String: String].self, from: savedGoals)) ?? [:]
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Label("Your race roadmap", systemImage: "flag.checkered")
+                    .font(.title2.bold())
+                Text("Set one main goal for each month.")
+                    .foregroundStyle(.secondary)
+
+                Stepper(value: $year, in: 1900...2100) {
+                    Text(year.formatted(.number.grouping(.never)))
+                        .font(.headline)
+                }
+
+                ForEach(1...12, id: \.self) { month in
+                    RaceVisionMonthCard(
+                        date: Calendar.current.date(from: DateComponents(year: year, month: month, day: 1)) ?? Date(),
+                        goal: goalBinding(month: month)
+                    )
+                }
+
+                NavigationLink("Saved race activities") {
+                    LocalScheduleView(
+                        title: "Year Race Vision",
+                        storageKey: "localSchedule.raceVision",
+                        category: "raceVision",
+                        color: Theme.rose
+                    )
+                }
+            }
+            .padding()
+        }
+        .background { PaperBackground() }
+        .navigationTitle("Year Race Vision")
+        .navigationBarTitleDisplayMode(.inline)
+        .appPageTheme()
+    }
+
+    private func goalBinding(month: Int) -> Binding<String> {
+        let key = "\(year)-\(month)"
+        return Binding(
+            get: { goals[key] ?? "" },
+            set: { value in
+                var updated = goals
+                if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    updated.removeValue(forKey: key)
+                } else {
+                    updated[key] = value
+                }
+                if let data = try? JSONEncoder().encode(updated) {
+                    savedGoals = data
+                }
+            }
+        )
+    }
+}
+
+private struct RaceVisionMonthCard: View {
+    let date: Date
+    @Binding var goal: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(date, format: .dateTime.month(.wide))
+                .font(.headline)
+            TextField("Main goal", text: $goal, axis: .vertical)
+                .lineLimit(2...4)
+                .textFieldStyle(.roundedBorder)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .glassCard(cornerRadius: 18, tint: Theme.rose)
     }
 }
 

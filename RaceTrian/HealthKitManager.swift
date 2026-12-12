@@ -13,6 +13,7 @@ final class HealthKitManager {
     private(set) var hasRequestedAuthorization: Bool
     private(set) var isRequestingAuthorization = false
     private(set) var errorMessage: String?
+    private(set) var permissionsAlreadyRequested = false
 
     var statusText: String {
         if !isAvailable {
@@ -39,9 +40,15 @@ final class HealthKitManager {
 
         isRequestingAuthorization = true
         errorMessage = nil
+        permissionsAlreadyRequested = false
         defer { isRequestingAuthorization = false }
 
         do {
+            let status = try await healthStore.statusForAuthorizationRequest(toShare: [], read: healthTypes)
+            if status == .unnecessary {
+                permissionsAlreadyRequested = true
+                return
+            }
             try await healthStore.requestAuthorization(toShare: [], read: healthTypes)
             hasRequestedAuthorization = true
             UserDefaults.standard.set(true, forKey: authorizationKey)

@@ -90,8 +90,19 @@ final class WeekTaskStore: ObservableObject {
     static let shared = WeekTaskStore()
     @Published private var tasksByDay: [Date: [PlanTask]] = [:]
     private let calendar = Calendar.current
+    private let storageKey = "weekTaskStore.tasksByDay"
 
-    private init() {}
+    private init() {
+        if let data = UserDefaults.standard.data(forKey: storageKey),
+           let saved = try? JSONDecoder().decode([Date: [PlanTask]].self, from: data) {
+            tasksByDay = saved
+        }
+    }
+
+    private func persist() {
+        guard let data = try? JSONEncoder().encode(tasksByDay) else { return }
+        UserDefaults.standard.set(data, forKey: storageKey)
+    }
 
     func tasks(for date: Date) -> [PlanTask] {
         tasksByDay[calendar.startOfDay(for: date)] ?? SampleData.tasks(for: date)
@@ -117,6 +128,7 @@ final class WeekTaskStore: ObservableObject {
     func saveTasks(_ tasks: [PlanTask], for date: Date) {
         let key = calendar.startOfDay(for: date)
         tasksByDay[key] = tasks
+        persist()
     }
 
     func addTask(title: String, on date: Date) {
@@ -124,6 +136,7 @@ final class WeekTaskStore: ObservableObject {
         var tasks = self.tasks(for: date)
         tasks.append(PlanTask(title: title, time: "Any time", hour: 12, category: .focus, date: date))
         tasksByDay[key] = tasks
+        persist()
     }
 }
 

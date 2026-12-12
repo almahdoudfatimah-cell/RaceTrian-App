@@ -1753,6 +1753,12 @@
         }
       }
     },
+    "AI Data Sharing" : {
+
+    },
+    "AI features send chat messages to external services" : {
+
+    },
     "AI Insights" : {
       "localizations" : {
         "ar" : {
@@ -1774,6 +1780,7 @@
       }
     },
     "AI planning chatbot" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1843,6 +1850,7 @@
 
     },
     "All analytics are completely anonymous" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1881,6 +1889,9 @@
           }
         }
       }
+    },
+    "Allow" : {
+
     },
     "Allow reminders" : {
       "localizations" : {
@@ -1962,6 +1973,9 @@
       }
     },
     "Apple Health" : {
+
+    },
+    "Apple Health is unavailable on this device." : {
 
     },
     "Application" : {
@@ -2289,6 +2303,9 @@
         }
       }
     },
+    "Calendar" : {
+
+    },
     "Calories" : {
       "localizations" : {
         "ar" : {
@@ -2399,6 +2416,9 @@
         }
       }
     },
+    "Choose a billing period below." : {
+
+    },
     "Choose a color" : {
       "localizations" : {
         "ar" : {
@@ -2420,6 +2440,7 @@
       }
     },
     "Choose a finish time after the start time." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2596,6 +2617,9 @@
           }
         }
       }
+    },
+    "Community Preview" : {
+
     },
     "Community section" : {
       "localizations" : {
@@ -2862,6 +2886,9 @@
           }
         }
       }
+    },
+    "Create my schedule for the selected dates." : {
+
     },
     "Create New Board" : {
       "localizations" : {
@@ -3238,6 +3265,9 @@
         }
       }
     },
+    "Describe your schedule priority…" : {
+
+    },
     "Description (optional)" : {
       "localizations" : {
         "ar" : {
@@ -3341,6 +3371,9 @@
         }
       }
     },
+    "Don't Allow" : {
+
+    },
     "Don't have an account? Sign Up" : {
       "localizations" : {
         "ar" : {
@@ -3434,6 +3467,7 @@
       }
     },
     "Each selected plan item will be scheduled on the next day." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4419,6 +4453,9 @@
         }
       }
     },
+    "Health permissions" : {
+
+    },
     "Health Trends" : {
       "localizations" : {
         "ar" : {
@@ -4428,6 +4465,9 @@
           }
         }
       }
+    },
+    "HealthKit Integration" : {
+
     },
     "Help Center" : {
       "localizations" : {
@@ -4459,7 +4499,11 @@
         }
       }
     },
+    "Help me create a realistic plan. Ask about my priorities, available time, training, rest, and important deadlines, then build a schedule for the selected dates." : {
+
+    },
     "Help me create a realistic weekly plan. Ask about my priorities, available time, training, rest, and important deadlines, then build a seven-day schedule." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4531,6 +4575,9 @@
           }
         }
       }
+    },
+    "Here is a simple 9 AM–5 PM schedule. You can edit activities and times in Saved activities." : {
+
     },
     "Hey, Alex" : {
       "localizations" : {
@@ -4668,6 +4715,9 @@
     "Keep your ideas, reminders, and planning notes here." : {
 
     },
+    "Keep your wellness records on your device" : {
+
+    },
     "Kilometers" : {
 
     },
@@ -4767,7 +4817,16 @@
     "Made for Your Progress" : {
 
     },
+    "Main goal" : {
+
+    },
     "Manage" : {
+
+    },
+    "Manage existing permissions" : {
+
+    },
+    "Manage Health Permissions" : {
 
     },
     "Map the racing year" : {
@@ -4812,9 +4871,6 @@
     "Message Alex…" : {
 
     },
-    "Message your planning chatbot…" : {
-
-    },
     "Messages Sent Today" : {
 
     },
@@ -4840,9 +4896,6 @@
 
     },
     "Monthly Premium is selected. Choose another billing period below." : {
-
-    },
-    "Monthly Premium is selected. You can choose a different billing period below." : {
 
     },
     "Mood" : {
@@ -5103,6 +5156,9 @@
     "Open Settings" : {
 
     },
+    "Open the Health app, tap your profile picture, then Apps and Services → RaceTrian. Choose which health data RaceTrian can access." : {
+
+    },
     "Open this day's tasks" : {
 
     },
@@ -5152,6 +5208,9 @@
 
     },
     "Period containing" : {
+
+    },
+    "Permissions have already been requested. To change them, open the Health app, tap your profile picture, then Apps and Services → RaceTrian." : {
 
     },
     "Personal" : {
@@ -5214,6 +5273,9 @@
     "Plan your holiday" : {
 
     },
+    "Plan your schedule" : {
+
+    },
     "Plan your week and track progress toward your goals" : {
 
     },
@@ -5224,6 +5286,9 @@
 
     },
     "Play voice note" : {
+
+    },
+    "Please try creating your schedule again." : {
 
     },
     "Popular Routes" : {
@@ -5265,6 +5330,9 @@
     "Preparing microphone…" : {
 
     },
+    "Preview Note" : {
+
+    },
     "Previous day" : {
 
     },
@@ -5299,6 +5367,9 @@
 
     },
     "Profile View" : {
+
+    },
+    "Profiles, posts, challenges and statistics are examples. Your preview notes are not published online." : {
 
     },
     "Progress" : {
@@ -5394,6 +5465,15 @@
     "RaceTrian brings planning, tracking, coaching, recovery, and wellbeing tools together in one place." : {
 
     },
+    "RaceTrian sends your chat messages, conversation history, date and time zone to Supabase for AI coaching using OpenAI. Please avoid sharing sensitive personal or medical information. Allow this data sharing to use the AI Coach." : {
+
+    },
+    "RaceTrian uses Apple for App Store purchases, RevenueCat for subscription management, Supabase for backend services and OpenAI for AI-generated schedules. These services process information according to their applicable privacy policies." : {
+
+    },
+    "RaceTrian uses Apple Health (HealthKit) to access authorized health and fitness information and support workout tracking." : {
+
+    },
     "Rate App" : {
 
     },
@@ -5463,6 +5543,9 @@
     "Replace the saved schedule in this section?" : {
 
     },
+    "Requesting access…" : {
+
+    },
     "Require Face ID to open" : {
 
     },
@@ -5499,10 +5582,13 @@
     "Review and accept the Terms of Use before continuing to payment." : {
 
     },
-    "Review Privacy Policy" : {
+    "Review each date before adding" : {
 
     },
-    "Review Schedule" : {
+    "Review our Privacy Policy for data handling details" : {
+
+    },
+    "Review Privacy Policy" : {
 
     },
     "Review session duration and mark each workout complete." : {
@@ -5521,6 +5607,9 @@
 
     },
     "Running Analytics" : {
+
+    },
+    "Sample Community Content" : {
 
     },
     "San Francisco" : {
@@ -5556,16 +5645,19 @@
     "Saved" : {
 
     },
+    "Saved activities" : {
+
+    },
     "Saved Locations" : {
+
+    },
+    "Saved race activities" : {
 
     },
     "Schedule" : {
 
     },
     "Schedule activity" : {
-
-    },
-    "Schedule begins" : {
 
     },
     "Schedule completion" : {
@@ -5577,10 +5669,10 @@
     "Schedule dates" : {
 
     },
-    "Schedule section" : {
+    "Schedule length" : {
 
     },
-    "Schedule times" : {
+    "Schedule section" : {
 
     },
     "Schedule tracking" : {
@@ -5673,6 +5765,9 @@
     "Set Goal" : {
 
     },
+    "Set one main goal for each month." : {
+
+    },
     "Set this month's focus" : {
 
     },
@@ -5692,9 +5787,6 @@
 
     },
     "Share Diagnostics" : {
-
-    },
-    "Share Note" : {
 
     },
     "Share useful notes, follow athletes, and stay accountable with training groups and challenges." : {
@@ -5724,10 +5816,10 @@
     "Sign in to continue your training" : {
 
     },
-    "Sign in to restore purchases" : {
+    "Sign Out" : {
 
     },
-    "Sign Out" : {
+    "Simple schedule planner" : {
 
     },
     "Sleep" : {
@@ -5778,7 +5870,7 @@
     "Start Chat" : {
 
     },
-    "Start Date" : {
+    "Start date" : {
 
     },
     "Start each day with motivational quotes" : {
@@ -5972,9 +6064,6 @@
 
     },
     "Sync now" : {
-
-    },
-    "Sync your data securely to iCloud" : {
 
     },
     "Syncing…" : {
@@ -6298,9 +6387,6 @@
     "Update Check-in" : {
 
     },
-    "Update schedule" : {
-
-    },
     "Upgrade" : {
 
     },
@@ -6353,9 +6439,6 @@
 
     },
     "We couldn’t load purchase options." : {
-
-    },
-    "We do not sell your personal information. We may share information with third-party service providers (like Stripe for billing or AWS for hosting) strictly for the purpose of operating our service." : {
 
     },
     "We implement reasonable security measures to protect your personal information from unauthorized access, alteration, or disclosure. However, no data transmission over the internet is completely secure, and we cannot guarantee absolute security." : {
@@ -6472,6 +6555,9 @@
     "When does your day begin and end?" : {
 
     },
+    "When you allow AI data sharing and use the AI Coach, your chat messages, conversation history, date and time zone are transmitted to Supabase and OpenAI to generate personalized schedules. You can withdraw AI permission in Settings. Avoid including sensitive medical, financial or identifying information in AI messages." : {
+
+    },
     "When you use RaceTrian planner, we collect information you provide directly to us, such as when you create an account, enter goals, or communicate with us. This includes your name, email address, and the contents of your task lists and goals.\n\nWe also automatically collect certain information about your device and how you interact with our services, including IP address, browser type, and usage data to help us improve the experience." : {
 
     },
@@ -6574,9 +6660,6 @@
     "Your focus (optional)" : {
 
     },
-    "Your goal inputs are processed by our AI partners (such as OpenAI) to generate your tracks and sprints. We do not use your personal identifying information to train these models, and your data is transmitted securely via API. We recommend not putting highly sensitive personal data (like passwords or financial info) into your task titles." : {
-
-    },
     "Your health at a glance" : {
 
     },
@@ -6592,13 +6675,19 @@
     "Your notes" : {
 
     },
-    "Your personal data is never shared" : {
+    "Your plan covers seven days from this date." : {
+
+    },
+    "Your plan covers the selected day." : {
 
     },
     "Your plan is ready to build" : {
 
     },
     "Your Progress" : {
+
+    },
+    "Your race roadmap" : {
 
     },
     "Your RaceTrian AI Coach" : {

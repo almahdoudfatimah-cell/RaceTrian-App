@@ -60,7 +60,7 @@ struct PaywallView: View {
         static let weekly = DisplayPlan(
             id: PremiumPlan.weekly.id,
             title: "Premium Weekly",
-            subtitle: "$18 per week",
+            subtitle: "Flexible weekly access",
             price: "$18.00",
             period: "/week",
             savingsBadge: nil,
@@ -69,7 +69,7 @@ struct PaywallView: View {
         static let monthly = DisplayPlan(
             id: PremiumPlan.monthly.id,
             title: "Premium Monthly",
-            subtitle: "$50.00 per month",
+            subtitle: "Flexible monthly access",
             price: "$50.00",
             period: "/month",
             savingsBadge: nil,
@@ -78,7 +78,7 @@ struct PaywallView: View {
         static let yearly = DisplayPlan(
             id: PremiumPlan.yearly.id,
             title: "Premium Yearly",
-            subtitle: "$117.99 per year - Best Value",
+            subtitle: "Annual access",
             price: "$117.99",
             period: "/year",
             savingsBadge: "Best Value",
@@ -120,7 +120,7 @@ struct PaywallView: View {
                     ScrollView {
                         VStack(spacing: 22) {
                             heroSection
-                            Text("Monthly Premium is selected. You can choose a different billing period below.")
+                            Text("Choose a billing period below.")
                                 .font(.system(.footnote, design: .rounded))
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -226,13 +226,6 @@ struct PaywallView: View {
     }
 
     private func restorePurchases() async {
-        guard auth.isSignedIn else {
-            print("Authentication failed, cancel restore flow")
-            authenticationErrorMessage = "Please sign in before restoring purchases."
-            return
-        }
-
-        print("Authentication complete, presenting restore flow")
         await premium.restore()
     }
 
@@ -247,7 +240,28 @@ struct PaywallView: View {
     // MARK: - Price helper
 
     private func price(for displayPlan: DisplayPlan) -> String {
-        displayPlan.price
+        #if canImport(RevenueCat)
+        guard let plan = displayPlan.linkedPremiumPlan,
+              let offering = PremiumStore.revenueCatOfferingID.flatMap({ offerings?.all[$0] }) ?? offerings?.current else {
+            return "Price unavailable"
+        }
+        let packageType: PackageType
+        switch plan {
+        case .weekly: packageType = .weekly
+        case .monthly: packageType = .monthly
+        case .yearly: packageType = .annual
+        }
+        guard let package = offering.availablePackages.first(where: {
+            $0.identifier == plan.packageIdentifier ||
+            $0.storeProduct.productIdentifier == plan.productIdentifier ||
+            $0.packageType == packageType
+        }) else {
+            return "Price unavailable"
+        }
+        return package.localizedPriceString
+        #else
+        return displayPlan.price
+        #endif
     }
     
     #if DEBUG
@@ -317,12 +331,6 @@ struct PaywallView: View {
                 .padding(.vertical, 8)
                 .padding(.leading, 8)
             #endif
-            if !auth.isSignedIn {
-                Text("Sign in to restore purchases")
-                    .font(.system(.caption2, design: .rounded))
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 8)
-            }
         }
         .padding(.horizontal, Theme.pagePadding(20))
         .padding(.top, 14)
@@ -428,8 +436,7 @@ struct PaywallView: View {
                 } else {
                     planToPurchase = .weekly // fallback
                 }
-                await premium.purchase(planToPurchase)
-                if premium.isActive {
+                if await premium.purchase(planToPurchase) {
                     showSuccess = true
                     try? await Task.sleep(nanoseconds: 900_000_000)
                     if let onPurchaseComplete {
@@ -473,14 +480,17 @@ struct PaywallView: View {
     private var accountActions: some View {
         if onCreateAccount != nil || onSignIn != nil {
             VStack(spacing: 12) {
-                Button("Create Account") {
+                Button {
                     onCreateAccount?()
+                } label: {
+                    Text("Create Account")
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .foregroundStyle(Theme.primary)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 54)
+                        .background(Theme.primary.opacity(0.12), in: Capsule())
+                        .contentShape(Rectangle())
                 }
-                .font(.system(.headline, design: .rounded, weight: .bold))
-                .foregroundStyle(Theme.primary)
-                .frame(maxWidth: .infinity)
-                .frame(height: 54)
-                .background(Theme.primary.opacity(0.12), in: Capsule())
                 .buttonStyle(PressScaleButtonStyle())
 
                 Button("Already have an account? Sign In") {
@@ -774,6 +784,7 @@ private struct PlanCard: View {
                 }
             }
             .padding(16)
+            .contentShape(Rectangle())
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)

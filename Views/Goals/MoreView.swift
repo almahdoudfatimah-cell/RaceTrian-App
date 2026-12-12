@@ -3,7 +3,6 @@ import SwiftUI
 struct MoreTabView: View {
     @ObservedObject private var auth = AuthManager.shared
     @Environment(\.colorScheme) private var scheme
-    @State private var healthKit = HealthKitManager.shared
     
     public var body: some View {
         NavigationStack {
@@ -14,6 +13,8 @@ struct MoreTabView: View {
                     VStack(spacing: 20) {
                         // Profile Section
                         profileCard
+
+                        AppleHealthSection()
 
                         // Main Tools
                         MoreMainToolsSection()
@@ -86,15 +87,6 @@ struct MoreTabView: View {
         VStack(spacing: 0) {
             settingRow(icon: "bell.fill", title: "Notifications", color: Theme.primary)
             Divider().padding(.leading, 50)
-            settingRow(
-                icon: "heart.fill",
-                title: "Apple Health · \(healthKit.statusText)",
-                color: .red
-            ) {
-                Task { await healthKit.requestAuthorization() }
-            }
-            .disabled(healthKit.isRequestingAuthorization || !healthKit.isAvailable)
-            Divider().padding(.leading, 50)
             settingRow(icon: "lock.fill", title: "Privacy", color: Theme.secondary)
             Divider().padding(.leading, 50)
             settingRow(icon: "info.circle.fill", title: "About", color: Theme.accent)
@@ -154,6 +146,68 @@ struct MoreTabView: View {
         }
         .buttonStyle(PressScaleButtonStyle())
         .shadow(color: Color.red.opacity(0.3), radius: 12, x: 0, y: 4)
+    }
+}
+
+struct AppleHealthSection: View {
+    @State private var healthKit = HealthKitManager.shared
+    @State private var showingPermissionInstructions = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Apple Health", systemImage: "heart.fill")
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(Theme.textPrimary)
+
+            Text("HealthKit Integration")
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .foregroundStyle(Theme.textPrimary)
+
+            Text("RaceTrian uses Apple Health (HealthKit) to access authorized health and fitness information and support workout tracking.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.textSecondary)
+
+            Button {
+                Task { await healthKit.requestAuthorization() }
+            } label: {
+                Text(healthKit.isRequestingAuthorization ? "Requesting access…" : "Health permissions")
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+            }
+            .disabled(healthKit.isRequestingAuthorization || !healthKit.isAvailable)
+
+            Button("Manage existing permissions") {
+                showingPermissionInstructions = true
+            }
+            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+
+            if !healthKit.isAvailable {
+                Text("Apple Health is unavailable on this device.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+
+            if let errorMessage = healthKit.errorMessage, healthKit.isAvailable {
+                Text(errorMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+
+            if healthKit.permissionsAlreadyRequested {
+                Text("Permissions have already been requested. To change them, open the Health app, tap your profile picture, then Apps and Services → RaceTrian.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textPrimary)
+            }
+
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .shadow(color: .black.opacity(0.06), radius: 12, x: 0, y: 4)
+        .alert("Manage Health Permissions", isPresented: $showingPermissionInstructions) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Open the Health app, tap your profile picture, then Apps and Services → RaceTrian. Choose which health data RaceTrian can access.")
+        }
     }
 }
 

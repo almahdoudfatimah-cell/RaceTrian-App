@@ -42,12 +42,6 @@ final class PremiumStore: NSObject, ObservableObject {
     private override init() {
         super.init()
 
-        #if canImport(RevenueCat)
-        // Ensure RevenueCat is configured as early as possible
-        // (safe to call multiple times; configure is idempotent in practice when key matches)
-        Self.configureRevenueCat()
-        #endif
-
         // Listen for subscription status changes from AppDelegate
         NotificationCenter.default.addObserver(
             forName: NSNotification.Name("subscriptionStatusChanged"),
@@ -110,7 +104,7 @@ final class PremiumStore: NSObject, ObservableObject {
     }
 
     @MainActor
-    func purchase(_ plan: PremiumPlan) async {
+    func purchase(_ plan: PremiumPlan) async -> Bool {
         purchaseError = nil
         isPurchasing = true
         defer { isPurchasing = false }
@@ -121,7 +115,7 @@ final class PremiumStore: NSObject, ObservableObject {
             let offering = Self.revenueCatOfferingID.flatMap { offerings.all[$0] } ?? offerings.current
             guard let offering else {
                 purchaseError = "No offerings available. Please try again later."
-                return
+                return false
             }
             let pkgType: PackageType = {
                 switch plan {
@@ -135,41 +129,54 @@ final class PremiumStore: NSObject, ObservableObject {
                 $0.storeProduct.productIdentifier == plan.productIdentifier ||
                 $0.packageType == pkgType
             }) else {
-                purchaseError = "Product not found. Please check your RevenueCat dashboard."
-                return
+                purchaseError = "This subscription is currently unavailable. Please try again later."
+                return false
             }
             let result = try await Purchases.shared.purchase(package: package)
-            guard !result.userCancelled else { return }
+            guard !result.userCancelled else { return false }
             let namedActive = result.customerInfo.entitlements.all[Self.entitlementID]?.isActive == true
             let anyActive = namedActive || result.customerInfo.entitlements.active.isEmpty == false
             isActiveStorage = anyActive
-            if isActiveStorage { planRaw = plan.rawValue }
+            if isActiveStorage {
+                planRaw = plan.rawValue
+            } else {
+                purchaseError = "Your purchase completed, but Premium access could not be confirmed. Please try restoring purchases."
+            }
             objectWillChange.send()
+            return isActiveStorage
         } catch {
             purchaseError = error.localizedDescription
+            return false
         }
         #else
         do {
             let products = try await StoreKit.Product.products(for: [plan.productIdentifier])
             guard let product = products.first else {
-                purchaseError = "This subscription is unavailable. Please check the StoreKit configuration."
-                return
+                purchaseError = "This subscription is unavailable. Please try again later."
+                return false
             }
 
             let result = try await product.purchase()
             switch result {
             case .success(let verificationResult):
+                guard case .verified = verificationResult else {
+                    purchaseError = "Your purchase could not be verified. Please try again."
+                    return false
+                }
                 await handle(transactionResult: verificationResult)
-                // UI will update via applyEntitlement on MainActor
+                return isActiveStorage
             case .pending:
                 purchaseError = "Your purchase is pending approval."
+                return false
             case .userCancelled:
-                return
+                return false
             @unknown default:
                 purchaseError = "The purchase could not be completed."
+                return false
             }
         } catch {
             purchaseError = error.localizedDescription
+            return false
         }
         #endif
     }

@@ -10,6 +10,24 @@
             "state" : "new",
             "value" : "Appwatch"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Appwatch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Appwatch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Appwatch"
+          }
         }
       }
     },
@@ -22,6 +40,24 @@
             "state" : "new",
             "value" : "AppWatch Watch"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "AppWatch Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "AppWatch Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "AppWatch Watch"
+          }
         }
       }
     },
@@ -32,7 +68,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Read health data"
+            "value" : "Read workout, heart rate, and activity data to support your training."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Consultar los datos de los entrenamientos, la frecuencia cardiaca y la actividad para ayudarte a entrenar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Les données de vos exercices, de votre fréquence cardiaque et de votre activité sont consultées pour vous accompagner dans votre entraînement."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "读取体能训练、心率和活动数据，帮助你训练。"
           }
         }
       }
@@ -46,6 +100,24 @@
             "state" : "new",
             "value" : "Save workout data"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Guardar los datos de los entrenamientos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Enregistrer les données des exercices"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "保存体能训练数据"
+          }
         }
       }
     },
@@ -58,6 +130,24 @@
             "state" : "new",
             "value" : "Track workout routes"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Registrar los recorridos de los entrenamientos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Suivre les itinéraires des exercices"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "记录体能训练路线"
+          }
         }
       }
     },
@@ -69,6 +159,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Access motion and fitness activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Acceder a los datos de movimiento y actividad física"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Accéder aux données de mouvement et d’activité physique"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "访问运动与健身活动数据"
           }
         }
       }

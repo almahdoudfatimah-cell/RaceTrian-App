@@ -38,6 +38,15 @@ final class CoachViewModel: ObservableObject {
         }
     }
 
+    func addBuiltInSchedule(request: String, schedule: String) {
+        guard !isThinking else { return }
+        showWelcome = false
+        errorBanner = nil
+        failedMessage = nil
+        messages.append(ChatMessage(role: .user, content: request))
+        messages.append(ChatMessage(role: .assistant, content: schedule))
+    }
+
     func retry() async {
         guard let failedMessage else { return }
         await send(text: failedMessage)

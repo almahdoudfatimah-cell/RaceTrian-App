@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct PlanTask: Identifiable, Hashable {
+struct PlanTask: Identifiable, Hashable, Codable {
     let id: UUID
     var title: String
     var time: String
@@ -26,7 +26,7 @@ struct PlanTask: Identifiable, Hashable {
     }
 }
 
-enum TaskCategory: String, CaseIterable {
+enum TaskCategory: String, CaseIterable, Codable {
     case focus   = "Focus"
     case health  = "Health"
     case mindful = "Mindful"

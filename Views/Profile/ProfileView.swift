@@ -777,6 +777,14 @@ struct ProfileView: View {
                         )
                         
                         NavigationMenuRow(
+                            icon: "heart.fill",
+                            title: "Apple Health",
+                            subtitle: "Manage health permissions",
+                            color: .red,
+                            destination: AnyView(AppleHealthSettingsView())
+                        )
+
+                        NavigationMenuRow(
                             icon: "lock.shield.fill",
                             title: "Privacy & Security",
                             subtitle: "Keep your data safe",
@@ -1058,6 +1066,9 @@ private struct ProfileSettingsSearchView: View {
             }
             if matches("Notifications alerts reminders") {
                 NavigationLink("Notifications") { NotificationSettingsView() }
+            }
+            if matches("Apple Health HealthKit health integration permissions") {
+                NavigationLink("Apple Health") { AppleHealthSettingsView() }
             }
             if matches("Privacy security data") {
                 NavigationLink("Privacy & Security") { PrivacySettingsView() }
@@ -2071,6 +2082,18 @@ struct LearningDecksView: View {
 }
 
 // MARK: - Settings Views
+
+private struct AppleHealthSettingsView: View {
+    var body: some View {
+        ScrollView {
+            AppleHealthSection()
+                .padding()
+        }
+        .background(Theme.pageBackground)
+        .navigationTitle("Apple Health")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
 
 struct ProfileSettingsView: View {
     @ObservedObject private var store: ProfileStore = .shared

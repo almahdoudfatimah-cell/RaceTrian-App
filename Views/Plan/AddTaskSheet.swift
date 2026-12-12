@@ -28,12 +28,16 @@ struct AddTaskSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
                 .padding(.bottom, 24)
+                .frame(maxWidth: 700)
+                .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
         }
         .safeAreaInset(edge: .bottom) {
             addButton
+                .frame(maxWidth: 660)
                 .padding(.horizontal, 20)
+                .frame(maxWidth: .infinity)
                 .padding(.top, 12)
                 .padding(.bottom, 8)
                 .background(.ultraThinMaterial)
@@ -71,7 +75,7 @@ struct AddTaskSheet: View {
             Text("Category")
                 .font(.system(size: Theme.fontSize(13), weight: .semibold, design: .rounded))
                 .foregroundStyle(.secondary)
-            HStack(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 75), spacing: 8)], spacing: 8) {
                 ForEach(TaskCategory.allCases, id: \.self) { cat in
                     let sel = cat == selectedCategory
                     Button { withAnimation { selectedCategory = cat } } label: {
@@ -128,7 +132,7 @@ struct AddTaskSheet: View {
             Text("Duration")
                 .font(.system(size: Theme.fontSize(13), weight: .semibold, design: .rounded))
                 .foregroundStyle(.secondary)
-            HStack(spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 58), spacing: 10)], spacing: 10) {
                 ForEach([1,2,3,4,6], id: \.self) { slots in
                     let sel = slots == durationSlots
                     let label = slots == 1 ? "30m" : slots == 2 ? "1h" : slots == 3 ? "1.5h" : slots == 4 ? "2h" : "3h"
@@ -136,7 +140,7 @@ struct AddTaskSheet: View {
                         Text(label)
                             .font(.system(size: Theme.fontSize(13), weight: sel ? .bold : .medium, design: .rounded))
                             .foregroundStyle(sel ? .white : .primary)
-                            .padding(.horizontal, 14)
+                            .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
                             .background(
                                 Capsule().fill(sel ? Theme.secondary : Color.primary.opacity(0.08))
